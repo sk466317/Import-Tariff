@@ -82,6 +82,7 @@
         #reportsModal { background: rgba(0,0,0,0.8); display: none; z-index: 2500; align-items: flex-start; padding-top: 50px; }
         #bulkApprovalModal { background: rgba(0,0,0,0.8); display: none; z-index: 2550; align-items: center; justify-content: center; padding-top: 0; }
         #uploadModal { background: rgba(0,0,0,0.8); display: none; z-index: 2600; align-items: center; justify-content: center; }
+        #customerListModal { background: rgba(0,0,0,0.8); display: none; z-index: 2700; align-items: center; justify-content: center; }
 
         .btn-uniform { height: 34px; padding: 0 16px; font-size: 0.75rem; font-weight: 700; border-radius: 0.25rem; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; transition: all 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
         .btn-uniform:hover { transform: translateY(-1px); }
@@ -211,6 +212,27 @@
             </div>
             <div id="bulkApprovalList" class="flex-1 overflow-y-auto bg-white"></div>
             <div id="bulkSelectionSummary" class="px-4 py-2 bg-gray-100 border-t border-gray-300 text-xs font-bold text-gray-600">0 selected</div>
+        </div>
+    </div>
+
+    <!-- CUSTOMER LIST MODAL -->
+    <div id="customerListModal" class="overlay" onclick="if(event.target===this)closeCustomerListModal()">
+        <div class="bg-white w-11/12 max-w-2xl rounded-lg shadow-2xl overflow-hidden max-h-[85vh] flex flex-col animate-fade-in">
+            <div class="bg-purple-900 p-4 flex justify-between items-center text-white">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2"><i class="fas fa-users"></i> Added Customer List</h3>
+                    <p class="text-xs text-purple-200 mt-0.5" id="customerListModalCount">Total: 0 customer(s)</p>
+                </div>
+                <button onclick="closeCustomerListModal()" class="hover:text-red-300 text-xl font-bold p-1">&times;</button>
+            </div>
+            <div class="p-4 flex-1 overflow-y-auto bg-gray-50">
+                <div id="customerListModalTableArea" class="bg-white rounded border border-gray-200 shadow-sm overflow-hidden">
+                </div>
+            </div>
+            <div class="p-3 bg-gray-100 border-t border-gray-200 flex justify-between items-center text-xs text-gray-600 font-semibold">
+                <span>Click outside or Close button to dismiss</span>
+                <button onclick="closeCustomerListModal()" class="bg-purple-800 hover:bg-purple-900 text-white font-bold px-4 py-1.5 rounded shadow">Close</button>
+            </div>
         </div>
     </div>
 
@@ -363,6 +385,20 @@
         <div class="input-field h-8 flex items-center justify-center gap-2 bg-white border-blue-300">
             <a id="btnViewApproval" href="#" target="_blank" class="hidden flex items-center animate-heartbeat"><i class="fas fa-eye mr-1"></i> VIEW</a>
             <span id="noApprovalText" class="text-gray-400 text-[10px] font-bold uppercase">Pending</span>
+        </div>
+    </div>
+
+    <!-- Customer List Component -->
+    <div class="col-span-3 bg-blue-50 p-2 rounded border border-blue-300 shadow-sm">
+        <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Customer List (Add Multiple)</label>
+        <div class="flex gap-1 mb-1.5">
+            <input type="text" id="customerInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomerToList();}" class="input-field h-7 bg-white uppercase border-blue-300 font-bold text-blue-900 flex-1 text-[11px] px-2 rounded" placeholder="TYPE CUSTOMER NAME">
+            <button type="button" onclick="addCustomerToList()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all shadow-sm"><i class="fas fa-plus"></i> ADD</button>
+            <button type="button" onclick="openCustomerListModal()" class="bg-purple-700 hover:bg-purple-800 text-white px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all shadow-sm"><i class="fas fa-list-ol"></i> Show All</button>
+        </div>
+        <div class="relative">
+            <textarea id="customerListBox" readonly class="w-full h-14 bg-white border border-blue-300 rounded p-1.5 text-[10px] font-bold text-blue-900 uppercase resize-none overflow-y-auto shadow-inner leading-relaxed" placeholder="Added customers will appear here separated by comma..."></textarea>
+            <button type="button" onclick="clearCustomerList()" title="Clear List" class="absolute top-1 right-2 text-red-500 hover:text-red-700 text-[10px] font-bold bg-white/90 px-1 rounded border border-red-200 shadow-sm"><i class="fas fa-trash-alt mr-1"></i>Clear</button>
         </div>
     </div>
 </div>
@@ -813,7 +849,8 @@
                 fd.append('Email', `Ref: ${document.getElementById('tariffNo').value} | Dates: ${document.getElementById('dateFrom').value} to ${document.getElementById('dateTo').value} | Mode: ${mode} | Type: ${document.getElementById('destuffType').value}`);
                 fd.append('Phone', `Valid: ${document.getElementById('validity').value} | Free: ${document.getElementById('freeDays').value} | CType: ${document.getElementById('customerType').value} | Vol: ${document.getElementById('volMonth').value}`);
                 fd.append('Department', `Sales: ${document.getElementById('salesPerson').value} | CHA: ${document.getElementById('chaName').value} | TC: ${document.getElementById('transportClaimedBy').value} | IC: ${document.getElementById('incentiveClaimedBy').value}`);
-                fd.append('City', `Ver: ${document.getElementById('version').value} | Rem: ${document.getElementById('remarks').value} | AppDoc: ${approvalDocUrl}`);
+                const customerListVal = document.getElementById('customerListBox') ? document.getElementById('customerListBox').value : "";
+                fd.append('City', `Ver: ${document.getElementById('version').value} | Rem: ${document.getElementById('remarks').value} | AppDoc: ${approvalDocUrl} | CustList: ${customerListVal}`);
                 fd.append('Data1', JSON.stringify(factoryValues));
                 fd.append('Data2', JSON.stringify(icdValues));
                 fd.append('Data3', JSON.stringify(transValues));
@@ -846,6 +883,7 @@
                     ver: document.getElementById('version').value,
                     rem: document.getElementById('remarks').value,
                     appDoc: approvalDocUrl, // Save Locally
+                    custList: customerListVal,
                     jF: JSON.stringify(factoryValues),
                     jI: JSON.stringify(icdValues),
                     jT: JSON.stringify(transValues), 
@@ -934,6 +972,7 @@
                         sales: val(m3,'Sales:'), cha: val(m3,'CHA:'), tc: val(m3,'TC:'), ic: val(m3,'IC:'),
                         ver: val(m4,'Ver:'), rem: val(m4,'Rem:'), 
                         appDoc: val(m4, 'AppDoc:'), // Load Approval Doc
+                        custList: val(m4, 'CustList:'),
                         jF: r[6], jI: r[7], jT: r[8], jInc: r[9]
                     });
                 }
@@ -1026,7 +1065,7 @@
 
             if(rec.dates && rec.dates.includes('to')) { const p = rec.dates.split('to'); document.getElementById('dateFrom').value = p[0].trim(); document.getElementById('dateTo').value = p[1].trim(); }
             
-            const map = {'tariffMode':'mode','destuffType':'type','customerType':'cType','volMonth':'vol','chaName':'cha','salesPerson':'sales','freeDays':'free','validity':'valid','version':'ver','remarks':'rem'};
+            const map = {'tariffMode':'mode','destuffType':'type','customerType':'cType','volMonth':'vol','chaName':'cha','salesPerson':'sales','freeDays':'free','validity':'valid','version':'ver','remarks':'rem','customerListBox':'custList'};
             for(let k in map) document.getElementById(k).value = rec[map[k]] || "";
             document.getElementById('transportClaimedBy').value = rec.tc || rec.name;
             document.getElementById('incentiveClaimedBy').value = rec.ic || rec.name;
@@ -1462,7 +1501,7 @@ toggleReadOnly(true);
             formData.append('Email', `Ref: ${overrides.ref ?? rec.ref ?? ''} | Dates: ${effectiveFrom} to ${endDate} | Mode: ${mode} | Type: ${type}`);
             formData.append('Phone', `Valid: ${validity} | Free: ${overrides.free ?? rec.free ?? ''} | CType: ${overrides.cType ?? rec.cType ?? ''} | Vol: ${overrides.vol ?? rec.vol ?? ''}`);
             formData.append('Department', `Sales: ${overrides.sales ?? rec.sales ?? ''} | CHA: ${overrides.cha ?? rec.cha ?? ''} | TC: ${overrides.tc ?? rec.tc ?? ''} | IC: ${overrides.ic ?? rec.ic ?? ''}`);
-            formData.append('City', `Ver: ${overrides.ver ?? rec.ver ?? ''} | Rem: ${overrides.rem ?? rec.rem ?? ''} | AppDoc: ${overrides.appDoc ?? rec.appDoc ?? ''}${overrides.deleted ? ' | Deleted: Yes' : ''}`);
+            formData.append('City', `Ver: ${overrides.ver ?? rec.ver ?? ''} | Rem: ${overrides.rem ?? rec.rem ?? ''} | AppDoc: ${overrides.appDoc ?? rec.appDoc ?? ''} | CustList: ${overrides.custList ?? rec.custList ?? ''}${overrides.deleted ? ' | Deleted: Yes' : ''}`);
             formData.append('Data1', overrides.jF ?? rec.jF ?? '[]');
             formData.append('Data2', overrides.jI ?? rec.jI ?? '[]');
             formData.append('Data3', overrides.jT ?? rec.jT ?? '[]');
@@ -1847,6 +1886,90 @@ toggleReadOnly(true);
             if (['jpg', 'jpeg', 'png'].includes(ext.toLowerCase())) {
                 const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.className = "max-h-full max-w-full object-contain"; container.appendChild(img);
             } else { container.innerHTML = `<p class="text-red-500 font-bold">Saved to PC (No Preview)</p>`; }
+        }
+
+        // --- CUSTOMER LIST MULTI-ADD LOGIC ---
+        function addCustomerToList() {
+            const input = document.getElementById('customerInput');
+            const listArea = document.getElementById('customerListBox');
+            if (!input || !listArea) return;
+            const name = input.value.trim().toUpperCase();
+            if (!name) return;
+            
+            let currentVal = listArea.value.trim();
+            if (currentVal) {
+                const existingArr = currentVal.split(',').map(s => s.trim()).filter(Boolean);
+                if (!existingArr.includes(name)) {
+                    existingArr.push(name);
+                    listArea.value = existingArr.join(', ');
+                } else {
+                    alert("Customer already in list!");
+                }
+            } else {
+                listArea.value = name;
+            }
+            input.value = '';
+            input.focus();
+            listArea.scrollTop = listArea.scrollHeight;
+        }
+
+        function clearCustomerList() {
+            if (confirm("Clear customer list?")) {
+                document.getElementById('customerListBox').value = '';
+            }
+        }
+
+        function openCustomerListModal() {
+            renderCustomerListModal();
+            document.getElementById('customerListModal').style.display = 'flex';
+        }
+
+        function closeCustomerListModal() {
+            document.getElementById('customerListModal').style.display = 'none';
+        }
+
+        function renderCustomerListModal() {
+            const listArea = document.getElementById('customerListBox');
+            const tableArea = document.getElementById('customerListModalTableArea');
+            const countLabel = document.getElementById('customerListModalCount');
+            if (!listArea || !tableArea) return;
+
+            const rawVal = listArea.value.trim();
+            const customers = rawVal ? rawVal.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            if (countLabel) countLabel.innerText = `Total: ${customers.length} customer(s)`;
+
+            if (customers.length === 0) {
+                tableArea.innerHTML = `<div class="p-6 text-center text-gray-500 text-sm font-bold uppercase"><i class="fas fa-info-circle mr-2 text-blue-500"></i>No customers added yet in the list.</div>`;
+                return;
+            }
+
+            let html = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-purple-100 text-purple-900 text-xs font-extrabold uppercase border-b border-purple-200">
+                            <th class="p-2.5 text-center w-20 border-r border-purple-200">Sr. No.</th>
+                            <th class="p-2.5">Customer Name</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 text-xs font-bold text-gray-800 uppercase">
+            `;
+
+            customers.forEach((cust, index) => {
+                html += `
+                    <tr class="hover:bg-purple-50 transition-colors ${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'}">
+                        <td class="p-2.5 text-center font-mono text-purple-900 bg-purple-50/50 border-r border-gray-200 font-extrabold">${index + 1}</td>
+                        <td class="p-2.5 tracking-wide text-blue-900">${cust}</td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            tableArea.innerHTML = html;
         }
 
         // --- CUSTOMER SUGGESTION LOGIC ---
