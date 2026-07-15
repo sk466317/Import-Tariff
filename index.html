@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -22,10 +21,64 @@
             select { appearance: none; -webkit-appearance: none; }
         }
         .pdf-mode .no-pdf, .pdf-mode button { display: none !important; } 
-        .pdf-mode, .pdf-mode * { color: #000 !important; background-color: transparent !important; border-color: #000 !important; box-shadow: none !important; }
         .pdf-mode .bg-header-public { color: #dc2626 !important; font-size: 0.55rem !important; line-height: 1.05 !important; }
-        .pdf-mode th, .pdf-mode td { border: 1px solid #000 !important; }
+        .pdf-mode th, .pdf-mode td { border: 0.5px solid #4b5563 !important; padding: 3px 4px !important; }
+        #pdfCustomerListSection { display: none; }
+        .pdf-mode #pdfCustomerListSection { display: block !important; }
         tr { page-break-inside: avoid !important; } table { page-break-inside: auto !important; }
+        
+        /* PDF Mode Styling Improvements */
+        .pdf-mode .page-container { padding: 12px !important; }
+        .pdf-mode .grid { gap: 6px !important; margin-bottom: 8px !important; padding: 8px !important; border: 0.5px solid #4b5563 !important; border-radius: 0px !important; }
+        .pdf-mode h2 { font-size: 1.5rem !important; margin-bottom: 2px !important; }
+        .pdf-mode .border-b-4 { border-bottom-width: 2px !important; margin-bottom: 8px !important; }
+        .pdf-mode .btn-add-free-days { display: none !important; }
+        
+        /* EXTREME SPECIFICITY PDF OVERRIDES TO REMOVE ALL BACKGROUND FILLS */
+        .pdf-mode, 
+        .pdf-mode *,
+        body.view-mode .pdf-mode input,
+        body.view-mode .pdf-mode select,
+        body.view-mode .pdf-mode textarea,
+        body.view-mode .pdf-mode .input-field,
+        body.view-mode .pdf-mode #freeDays,
+        body.view-mode .pdf-mode #statusBox,
+        body.view-mode .pdf-mode .tariff-table input,
+        body.view-mode .pdf-mode .tariff-table select,
+        body.view-mode .pdf-mode .tariff-table textarea {
+            color: #000 !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+        }
+
+        /* Border styles for PDF form fields */
+        body.view-mode .pdf-mode input,
+        body.view-mode .pdf-mode select,
+        body.view-mode .pdf-mode textarea,
+        body.view-mode .pdf-mode .input-field,
+        body.view-mode .pdf-mode #freeDays,
+        body.view-mode .pdf-mode #statusBox {
+            border: 0.5px solid #4b5563 !important;
+            border-radius: 0px !important;
+            padding: 1px 4px !important;
+            font-size: 0.7rem !important;
+            font-weight: bold !important;
+        }
+
+        /* Borderless and transparent inputs inside tables to avoid double-borders */
+        body.view-mode .pdf-mode .tariff-table input,
+        body.view-mode .pdf-mode .tariff-table select,
+        body.view-mode .pdf-mode .tariff-table textarea,
+        .pdf-mode .tariff-table input,
+        .pdf-mode .tariff-table select,
+        .pdf-mode .tariff-table textarea {
+            border: none !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            padding: 0 !important;
+        }
         .input-field { border: 1px solid #6b7280; border-radius: 4px; padding: 4px 8px; width: 100%; font-size: 0.75rem; background-color: #f3f4f6; color: #111827; font-weight: 700; transition: 0.2s; }
         
         /* YELLOW HIGHLIGHT ON FOCUS (CURSOR) */
@@ -356,7 +409,7 @@
     <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">Vol / Month <span class="text-red-600">*</span></label><input type="text" id="volMonth" class="input-field h-8 bg-white uppercase" placeholder="TEUs"></div>
     <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">CHA / Forwarder</label><input type="text" id="chaName" class="input-field h-8 bg-white uppercase" value="Various"></div>
     <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">Version</label><input type="text" id="version" value="Version 1" class="input-field h-8 bg-white text-center"></div>
-    <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">Sales Person <span class="text-red-600">*</span></label><select id="salesPerson" class="input-field h-8 bg-white uppercase"><option value="">-- Select --</option><option>Rajesh Kumar</option><option>HARSIMRANJEET SINGH</option>Kunal Sahi</option><option>Anurag Pandey</option><option>Damanjit Singh</option><option>Chirag Rana</option><option>Mohik Sharma</option></select></div>
+    <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">Sales Person <span class="text-red-600">*</span></label><select id="salesPerson" class="input-field h-8 bg-white uppercase"><option value="">-- Select --</option><option>Rajesh Kumar</option><option>HARSIMRANJEET SINGH</option><option>Kunal Sahi</option><option>Anurag Pandey</option><option>Damanjit Singh</option><option>Chirag Rana</option><option>Mohik Sharma</option></select></div>
     <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">Effective From <span class="text-red-600">*</span></label><input type="date" id="dateFrom" onchange="calculateMonths()" class="input-field h-8 bg-white"></div>
     <div class="col-span-1"><label class="block text-[10px] font-bold text-gray-600 uppercase">End Date <span class="text-red-600">*</span></label><input type="date" id="dateTo" onchange="calculateMonths()" class="input-field h-8 bg-white"></div>
     
@@ -389,7 +442,7 @@
     </div>
 
     <!-- Customer List Component -->
-    <div class="col-span-3 bg-blue-50 p-2 rounded border border-blue-300 shadow-sm">
+    <div class="col-span-3 bg-blue-50 p-2 rounded border border-blue-300 shadow-sm no-pdf">
         <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Customer List (Add Multiple)</label>
         <div class="flex gap-1 mb-1.5">
             <input type="text" id="customerInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomerToList();}" class="input-field h-7 bg-white uppercase border-blue-300 font-bold text-blue-900 flex-1 text-[11px] px-2 rounded" placeholder="TYPE CUSTOMER NAME">
@@ -510,6 +563,12 @@
             <div class="text-center"><p class="font-bold text-[10px] border-t-2 border-black px-8 pt-1 inline-block text-black uppercase">Prepared By</p></div>
             <div class="text-center"><p class="font-bold text-[10px] border-t-2 border-black px-8 pt-1 inline-block text-black uppercase">Approved By</p></div>
         </div>
+
+        <!-- PDF CUSTOMER LIST SECTION -->
+        <div id="pdfCustomerListSection" style="page-break-before: always; margin-top: 15px;">
+            <h3 class="text-xs font-bold text-black uppercase mb-4 pb-1 border-b border-black"><i class="fas fa-users mr-1"></i> Customer List (Add Multiple)</h3>
+            <div id="pdfCustomerListTableArea" class="w-full"></div>
+        </div>
     </div>
 
     <script>
@@ -605,8 +664,162 @@
             const to = "aman.sharma@hindterminals.com;sourav.thakur@hindterminals.com;sukhwinder.singh@hindterminals.com";
             const cc = "rajesh.kumar@hindterminals.com;rajeev.sharma@hindterminals.com;dinesh.negi@hindterminals.com;ekta@hindterminals.com;kraccounts@hindterminals.com";
             const subject = `Import Tariff Sheet of "${cust}" ${mode}`;
-            const body = `Dear Accounts Team,%0D%0A%0D%0APlease find attached Tariff Sheet of "${cust}"%0D%0A"${mode}"%0D%0A%0D%0AThanks and Regards,%0D%0AVikram Singh%0D%0AHind Terminals Pvt Ltd.`;
-            window.location.href = `mailto:${to}?cc=${cc}&subject=${subject}&body=${body}`;
+            
+            const divider = `----------------------------------------------------------------------------------------------`;
+
+            // 1. Compile General details
+            let detailsText = `Dear Accounts Team,\n`;
+            detailsText += `Please find the Tariff details of "${cust}" below:\n`;
+            detailsText += `${divider}\n`;
+            detailsText += `CUSTOMER DETAILS\n`;
+            detailsText += `${divider}\n`;
+            detailsText += `Tariff Ref No   : ${document.getElementById('tariffNo').value}\n`;
+            detailsText += `Customer Name   : ${cust}\n`;
+            detailsText += `Customer Type   : ${document.getElementById('customerType').value}\n`;
+            detailsText += `Tariff Mode     : ${mode}\n`;
+            detailsText += `Destuffing Type : ${document.getElementById('destuffType').value}\n`;
+            detailsText += `Volume / Month  : ${document.getElementById('volMonth').value}\n`;
+            detailsText += `CHA / Forwarder : ${document.getElementById('chaName').value}\n`;
+            detailsText += `Sales Person    : ${document.getElementById('salesPerson').value}\n`;
+            detailsText += `Validity Period : ${document.getElementById('dateFrom').value} to ${document.getElementById('dateTo').value} (${document.getElementById('validity').value})\n`;
+            detailsText += `Free Days       : ${document.getElementById('freeDays').value} Days\n`;
+            detailsText += `Tariff Status   : ${document.getElementById('statusBox').innerText}\n`;
+            if (document.getElementById('remarks').value) {
+                detailsText += `Remarks         : ${document.getElementById('remarks').value}\n`;
+            }
+            
+            // 2. Factory destuffing table
+            const fs = document.getElementById('factorySection');
+            if (fs && fs.style.display !== 'none') {
+                detailsText += `${divider}\n`;
+                detailsText += `FACTORY DESTUFFING TARIFF  (DISCOUNT)\n`;
+                detailsText += `${divider}\n`;
+                
+                const rowLabels = ["(20) 0 - 27MT", "(20) 27 - 30MT", "(20) > 31MT", "For 40\""];
+                const colLabels = ["TH", "Infra", "Weighment", "Energy", "EIC", "Port", "Mass"];
+                
+                for (let i = 0; i < 4; i++) {
+                    let rowParts = [];
+                    for (let k = 0; k < 7; k++) {
+                        const val = parseFloat(document.getElementById(`tableFactory_${i}_d${k}`).value || "0");
+                        if (val > 0) {
+                            rowParts.push(`${colLabels[k]}: ${val}`);
+                        }
+                    }
+                    const totalD = parseFloat(document.getElementById(`tableFactory_${i}_dtotal`).innerText || "0");
+                    rowParts.push(`Total Disc: ${totalD}`);
+                    
+                    let billingVal = "-";
+                    const tableEl = document.getElementById('tableFactory');
+                    if (tableEl) {
+                        const row = tableEl.querySelector(`tbody tr:nth-child(${i+1})`);
+                        if (row) {
+                            const cell = row.querySelector('td:last-child');
+                            if (cell) billingVal = cell.innerText;
+                        }
+                    }
+                    
+                    detailsText += `Slab: ${rowLabels[i]}\n`;
+                    detailsText += `${rowParts.join(' , ')} = Net Billing: ${billingVal}\n\n`;
+                }
+            }
+            
+            // 3. ICD destuffing table
+            const is = document.getElementById('icdSection');
+            if (is && is.style.display !== 'none') {
+                detailsText += `${divider}\n`;
+                detailsText += `ICD DESTUFFING TARIFF  (DISCOUNT)\n`;
+                detailsText += `${divider}\n`;
+                
+                const rowLabels = ["(20) 0 - 27MT", "(20) 27 - 30MT", "(20) > 31MT", "For 40\""];
+                const icdColLabels = ["Destuff", "THC", "Infra", "Weight", "Energy", "EIC", "Port", "Mass"];
+                
+                for (let i = 0; i < 4; i++) {
+                    let rowParts = [];
+                    for (let k = 0; k < 8; k++) {
+                        const val = parseFloat(document.getElementById(`tableICD_${i}_d${k}`).value || "0");
+                        if (val > 0) {
+                            rowParts.push(`${icdColLabels[k]}: ${val}`);
+                        }
+                    }
+                    const totalD = parseFloat(document.getElementById(`tableICD_${i}_dtotal`).innerText || "0");
+                    rowParts.push(`Total Disc: ${totalD}`);
+                    
+                    let billingVal = "-";
+                    const tableEl = document.getElementById('tableICD');
+                    if (tableEl) {
+                        const row = tableEl.querySelector(`tbody tr:nth-child(${i+1})`);
+                        if (row) {
+                            const cell = row.querySelector('td:last-child');
+                            if (cell) billingVal = cell.innerText;
+                        }
+                    }
+                    
+                    detailsText += `Slab: ${rowLabels[i]}\n`;
+                    detailsText += `${rowParts.join(' , ')} = Net Billing: ${billingVal}\n\n`;
+                }
+            }
+            
+            // 4. Transport tariff
+            const tbodyTrans = document.getElementById('tbodyTransport');
+            if (tbodyTrans && tbodyTrans.children.length > 0) {
+                detailsText += `${divider}\n`;
+                detailsText += `TRANSPORT TARIFF\n`;
+                detailsText += `${divider}\n`;
+                tbodyTrans.querySelectorAll('tr').forEach(tr => {
+                    const selectEl = tr.querySelector('select');
+                    if (selectEl) {
+                        const uid = selectEl.id.split('_trans')[0];
+                        const dest = document.getElementById(`${uid}_dest`).value;
+                        const disc = document.getElementById(`${uid}_disc`).value || "0";
+                        if (dest) {
+                            detailsText += `${dest} | Discount: ${disc}\n`;
+                        }
+                    }
+                });
+                detailsText += `\n`;
+            }
+            
+            // 5. Incentive details
+            const tbodyInc = document.getElementById('tbodyIncentive');
+            if (tbodyInc && tbodyInc.children.length > 0) {
+                detailsText += `${divider}\n`;
+                detailsText += `INCENTIVE DETAILS\n`;
+                detailsText += `${divider}\n`;
+                tbodyInc.querySelectorAll('tr').forEach(tr => {
+                    const selectEl = tr.querySelector('select');
+                    if (selectEl) {
+                        const uid = selectEl.id.split('_line')[0];
+                        const line = document.getElementById(`${uid}_line`).value;
+                        const d20 = document.getElementById(`${uid}_d20`).value || "0";
+                        const d40 = document.getElementById(`${uid}_d40`).value || "0";
+                        if (line) {
+                            detailsText += `Line: ${line}\n`;
+                            detailsText += `Discount 20": ${d20}\n`;
+                            detailsText += `Discount 40": ${d40}\n\n`;
+                        }
+                    }
+                });
+            }
+            
+            // 6. Customer list
+            const customerListVal = document.getElementById('customerListBox') ? document.getElementById('customerListBox').value : "";
+            const customers = customerListVal ? customerListVal.split(',').map(s => s.trim()).filter(Boolean) : [];
+            if (customers.length > 0) {
+                detailsText += `${divider}\n`;
+                detailsText += `CUSTOMER LIST (ADD MULTIPLE)\n`;
+                detailsText += `${divider}\n`;
+                detailsText += `Added Customers: ${customers.join(', ')}\n\n`;
+            }
+            
+            detailsText += `${divider}\n\n`;
+            detailsText += `Thanks and Regards,\n`;
+            detailsText += `Vikram Singh\n`;
+            detailsText += `Hind Terminals Pvt Ltd.`;
+
+            // URL encode the body and open mail client
+            const bodyEncoded = encodeURIComponent(detailsText);
+            window.location.href = `mailto:${to}?cc=${cc}&subject=${encodeURIComponent(subject)}&body=${bodyEncoded}`;
         }
 
         function toggleReadOnly(state) {
@@ -909,6 +1122,12 @@
                     loadedRecordId = entryId;
                     document.getElementById('recordIdStore').value = entryId;
                     toggleReadOnly(true);
+                    
+                    setTimeout(() => {
+                        if (confirm("Do you want to download the updated PDF?")) {
+                            downloadPDF();
+                        }
+                    }, 300);
                 }, 500);
 
             } catch(e) {
@@ -1358,21 +1577,80 @@ toggleReadOnly(true);
         function filterDropdown(v) { const o = document.getElementById('cloudHistory').options; v = v.toLowerCase(); for(let i=1; i<o.length; i++) o[i].style.display = o[i].text.toLowerCase().includes(v) ? 'block' : 'none'; }
         
         function downloadPDF() {
+            // Populate PDF Customer List
+            const listArea = document.getElementById('customerListBox');
+            const pdfSection = document.getElementById('pdfCustomerListSection');
+            const pdfTableArea = document.getElementById('pdfCustomerListTableArea');
+            
+            if (listArea && pdfSection && pdfTableArea) {
+                const rawVal = listArea.value.trim();
+                const customers = rawVal ? rawVal.split(',').map(s => s.trim()).filter(Boolean) : [];
+                if (customers.length > 0) {
+                    const colCount = 3;
+                    const rowCount = Math.ceil(customers.length / colCount);
+                    
+                    let html = `
+                        <table class="w-full text-left border-collapse" style="border: 1px solid #000 !important; width: 100%; page-break-inside: auto !important; break-inside: auto !important;">
+                            <thead>
+                                <tr style="background-color: #f3f4f6 !important; border-bottom: 2px solid #000 !important; page-break-inside: avoid !important; break-inside: avoid !important;">
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important; text-align: center; width: 35px;">SR.</th>
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important;">CUSTOMER NAME</th>
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important; text-align: center; width: 35px;">SR.</th>
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important;">CUSTOMER NAME</th>
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important; text-align: center; width: 35px;">SR.</th>
+                                    <th style="padding: 4px 6px; font-size: 9px; font-weight: 800; border: 1px solid #000 !important;">CUSTOMER NAME</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    
+                    for (let i = 0; i < rowCount; i++) {
+                        html += `<tr style="border-bottom: 1px solid #000 !important; page-break-inside: avoid !important; break-inside: avoid !important;">`;
+                        for (let c = 0; c < colCount; c++) {
+                            const index = i + c * rowCount;
+                            if (index < customers.length) {
+                                html += `
+                                    <td style="padding: 4px 6px; font-size: 8px; font-weight: bold; border: 1px solid #000 !important; text-align: center; background-color: #fafafa !important; page-break-inside: avoid !important; break-inside: avoid !important;">${index + 1}</td>
+                                    <td style="padding: 4px 6px; font-size: 8px; font-weight: bold; border: 1px solid #000 !important; page-break-inside: avoid !important; break-inside: avoid !important;">${customers[index]}</td>
+                                `;
+                            } else {
+                                html += `
+                                    <td style="padding: 4px 6px; font-size: 8px; border: 1px solid #000 !important; text-align: center; background-color: #fafafa !important; page-break-inside: avoid !important; break-inside: avoid !important;">-</td>
+                                    <td style="padding: 4px 6px; font-size: 8px; border: 1px solid #000 !important; page-break-inside: avoid !important; break-inside: avoid !important;"></td>
+                                `;
+                            }
+                        }
+                        html += `</tr>`;
+                    }
+                    
+                    html += `
+                            </tbody>
+                        </table>
+                    `;
+                    pdfTableArea.innerHTML = html;
+                } else {
+                    pdfTableArea.innerHTML = `<div style="font-size: 10px; font-weight: bold; text-align: center; padding: 20px; border: 1px dashed #000; page-break-inside: avoid !important; break-inside: avoid !important;">NO ADDITIONAL CUSTOMERS ADDED</div>`;
+                }
+            }
+
             document.getElementById('printArea').classList.add('pdf-mode');
             const oz = document.body.style.zoom;
             document.body.style.zoom = "100%";
             
-            html2pdf().set({
-                margin: [5, 5, 5, 5],
-                filename: `${document.getElementById('customerName').value}_Tariff.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2, useCORS: true },
-                // YAHAN HAI PAGE SIZE SETTING (Change 'a4' here if needed)
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            }).from(document.getElementById('printArea')).save().then(() => {
-                document.body.style.zoom = oz;
-                document.getElementById('printArea').classList.remove('pdf-mode');
-            });
+            // Add a short delay to allow the browser layout engine to fully process and reflow the new dynamic DOM list
+            setTimeout(() => {
+                html2pdf().set({
+                    margin: [8, 8, 8, 8],
+                    filename: `${document.getElementById('customerName').value}_Tariff.pdf`,
+                    image: { type: 'jpeg', quality: 0.95 },
+                    html2canvas: { scale: 1.5, useCORS: true, logging: false },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape', compress: true },
+                    pagebreak: { mode: ['css', 'legacy'] }
+                }).from(document.getElementById('printArea')).save().then(() => {
+                    document.body.style.zoom = oz;
+                    document.getElementById('printArea').classList.remove('pdf-mode');
+                });
+            }, 150);
         }
 
         function copyToClipboard() { const el = document.getElementById('printArea'), oz = document.body.style.zoom; document.body.style.zoom = "100%"; html2canvas(el, { scale: 2, useCORS: true }).then(c => { const sc = document.createElement('canvas'); sc.width = c.width * 0.6; sc.height = c.height * 0.6; sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height); sc.toBlob(b => navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(() => alert("Copied!")), 'image/png', 0.9); document.body.style.zoom = oz; }); }
@@ -1722,13 +2000,14 @@ toggleReadOnly(true);
             if (!currentReportData || currentReportData.length === 0) return alert("No data to download!");
             
             const headers = [
-                "Customer Name", "Version", "Mode", "Destuffing Type",
+                "Customer Name", "CHA Name", "Version", "Mode", "Destuffing Type",
                 "End Date", "Status", 
                 "Factory 0-27MT (Rs)", "Factory 27-30MT (Rs)", "Factory >31MT (Rs)", "Factory 40\" (Rs)", 
                 "ICD 0-27MT (Rs)", "ICD 27-30MT (Rs)", "ICD >31MT (Rs)", "ICD 40\" (Rs)", 
                 "Free Days", 
                 "Status", "Add. Tbl Type", "Add. Tbl End Date", // New Columns
-                "Add. Tbl 0-27MT", "Add. Tbl 27-30MT", "Add. Tbl >31MT", "Add. Tbl 40\""
+                "Add. Tbl 0-27MT", "Add. Tbl 27-30MT", "Add. Tbl >31MT", "Add. Tbl 40\"",
+                "Customer List (Add Multiple)"
             ];
             
             let csvContent = "data:text/csv;charset=utf-8," + headers.join(",") + "\n";
@@ -1812,6 +2091,8 @@ toggleReadOnly(true);
                 } catch(e) {}
                 
                 const safeName = `"${(r.name || "").replace(/"/g, '""')}"`;
+                const safeCha = `"${(r.cha || "").replace(/"/g, '""')}"`;
+                const safeCustList = `"${(r.custList || "").replace(/"/g, '""')}"`;
                 const safeSummary = `"${summaryText.replace(/"/g, '""')}"`;
                 
                 const freeDaysVal = r.free ? `"${r.free.replace(/"/g, '""')}"` : "0"; 
@@ -1845,6 +2126,7 @@ toggleReadOnly(true);
                 
                 const row = [
                     safeName, 
+                    safeCha,
                     r.ver || 'V1', 
                     r.mode || '-', 
                     r.type || 'Both', // Added Destuffing Type value
@@ -1857,7 +2139,8 @@ toggleReadOnly(true);
                     `"${addTblStatus}"`, 
                     `"${addTblType}"`,
                     `"${addTblEndDate}"`,
-                    addTblDiscs[0], addTblDiscs[1], addTblDiscs[2], addTblDiscs[3]
+                    addTblDiscs[0], addTblDiscs[1], addTblDiscs[2], addTblDiscs[3],
+                    safeCustList
                 ];
                 
                 csvContent += row.join(",") + "\n";
