@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { background-color: #1f2937; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #e9d5ac; zoom: 90%; }
@@ -340,6 +341,7 @@
                 <button onclick="sendEmail()" class="btn-uniform bg-blue-500 hover:bg-blue-600 text-white"><i class="fas fa-envelope mr-2"></i> Email</button>
                 <button onclick="copyToClipboard()" class="btn-uniform bg-teal-600 hover:bg-teal-700 text-white"><i class="fas fa-copy mr-2"></i> Screenshot</button>
                 <button onclick="downloadPDF()" class="btn-uniform bg-red-600 hover:bg-red-700 text-white"><i class="fas fa-file-pdf mr-2"></i> PDF</button>
+                <button onclick="downloadExcel()" class="btn-uniform bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fas fa-file-excel mr-2"></i> Excel</button>
                 <button onclick="openBulkApprovalModal()" class="btn-uniform bg-sky-700 hover:bg-sky-800 text-white"><i class="fas fa-user-check mr-2"></i> Bulk Approval</button>
                 <div class="relative inline-block">
                     <input type="file" id="approvalUpload" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleApproval(this)">
@@ -1124,8 +1126,8 @@
                     toggleReadOnly(true);
                     
                     setTimeout(() => {
-                        if (confirm("Do you want to download the updated PDF?")) {
-                            downloadPDF();
+                        if (confirm("Do You want Download Updated Excel?")) {
+                            downloadExcel();
                         }
                     }, 300);
                 }, 500);
@@ -1651,6 +1653,457 @@ toggleReadOnly(true);
                     document.getElementById('printArea').classList.remove('pdf-mode');
                 });
             }, 150);
+        }
+
+        function downloadExcel() {
+            // Get values
+            const cust = document.getElementById('customerName').value || "Tariff";
+            const mode = document.getElementById('tariffMode').value || "";
+            const destuff = document.getElementById('destuffType').value || "";
+
+            // Create workbook and sheet
+            const wb = XLSX.utils.book_new();
+            const ws = {};
+            const merges = [];
+
+            // Row index tracks our current row position (0-indexed)
+            let rIdx = 0;
+
+            // Excel Column Widths configuration (compact fit for screen)
+            const wsCols = [
+                { wch: 16 }, // A: WEIGHT SLAB / DETAILS LABEL
+                { wch: 9 },  // B: TH
+                { wch: 7 },  // C: Infra.
+                { wch: 9 },  // D: Weighment
+                { wch: 9 },  // E: Energy Surcharge
+                { wch: 9 },  // F: EIC/Congestion
+                { wch: 7 },  // G: Port SSR
+                { wch: 13 }, // H: Mass Surcharge / DETAILS LABEL
+                { wch: 9 },  // I: Total Billing
+                { wch: 11 }, // J: WEIGHT SLAB
+                { wch: 7 },  // K: Destuff
+                { wch: 7 },  // L: THC
+                { wch: 7 },  // M: Infra.
+                { wch: 7 },  // N: Weight
+                { wch: 16 }, // O: Energy / DETAILS LABEL
+                { wch: 7 },  // P: EIC/Cong
+                { wch: 7 },  // Q: Port SSR
+                { wch: 9 }   // R: Mass / Total Billing
+            ];
+            ws['!cols'] = wsCols;
+
+            const wsRows = [];
+            ws['!rows'] = wsRows;
+
+            // Pre-defined key row heights (in points)
+            wsRows[0] = { hpt: 22 }; // Title
+            wsRows[1] = { hpt: 16 };
+            wsRows[2] = { hpt: 18 };
+            wsRows[3] = { hpt: 10 };
+            wsRows[4] = { hpt: 22 }; // Customer Details banner
+            wsRows[5] = { hpt: 18 };
+            wsRows[6] = { hpt: 18 };
+            wsRows[7] = { hpt: 18 };
+            wsRows[8] = { hpt: 18 };
+            wsRows[9] = { hpt: 18 };
+            wsRows[10] = { hpt: 10 };
+            wsRows[11] = { hpt: 22 }; // Destuffing banner
+            wsRows[12] = { hpt: 18 }; // Discount subheaders
+            wsRows[13] = { hpt: 32 }; // Column labels (tall to wrap text)
+
+            // Style configuration objects
+            const STYLE_BORDER = {
+                top: { style: 'thin', color: { rgb: '9CA3AF' } },
+                bottom: { style: 'thin', color: { rgb: '9CA3AF' } },
+                left: { style: 'thin', color: { rgb: '9CA3AF' } },
+                right: { style: 'thin', color: { rgb: '9CA3AF' } }
+            };
+
+            const styles = {
+                title: { font: { name: 'Calibri', sz: 14, bold: true }, alignment: { horizontal: 'center' } },
+                subtitle: { font: { name: 'Calibri', sz: 10, bold: true, color: { rgb: '4B5563' } }, alignment: { horizontal: 'center' } },
+                banner: { fill: { fgColor: { rgb: '1E3A8A' } }, font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'FFFFFF' } }, alignment: { horizontal: 'center', vertical: 'center' } },
+                bannerLeft: { fill: { fgColor: { rgb: '1E3A8A' } }, font: { name: 'Calibri', sz: 11, bold: true, color: { rgb: 'FFFFFF' } }, alignment: { horizontal: 'left', vertical: 'center' } },
+                label: { font: { name: 'Calibri', sz: 9, bold: true }, border: STYLE_BORDER, alignment: { horizontal: 'left' } },
+                value: { font: { name: 'Calibri', sz: 9 }, border: STYLE_BORDER, alignment: { horizontal: 'left' } },
+                valueBold: { font: { name: 'Calibri', sz: 9, bold: true }, border: STYLE_BORDER, alignment: { horizontal: 'left' } },
+                valueCenter: { font: { name: 'Calibri', sz: 9 }, border: STYLE_BORDER, alignment: { horizontal: 'center' } },
+                valueCenterBold: { font: { name: 'Calibri', sz: 9, bold: true }, border: STYLE_BORDER, alignment: { horizontal: 'center' } },
+                valueRight: { font: { name: 'Calibri', sz: 9 }, border: STYLE_BORDER, alignment: { horizontal: 'right' } },
+                valueRightDiscounted: { font: { name: 'Calibri', sz: 9, color: { rgb: 'C00000' } }, border: STYLE_BORDER, alignment: { horizontal: 'right' } },
+                headerGreen: { fill: { fgColor: { rgb: 'FCE4D6' } }, font: { name: 'Calibri', sz: 9, bold: true, color: { rgb: '385723' } }, border: STYLE_BORDER, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } },
+                headerBilling: { fill: { fgColor: { rgb: '000000' } }, font: { name: 'Calibri', sz: 9, bold: true, color: { rgb: 'FFFFFF' } }, border: STYLE_BORDER, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } },
+                headerNormal: { fill: { fgColor: { rgb: 'F2F2F2' } }, font: { name: 'Calibri', sz: 9, bold: true }, border: STYLE_BORDER, alignment: { horizontal: 'center', vertical: 'center', wrapText: true } }
+            };
+
+            function setCell(r, c, val, styleKey) {
+                const cellRef = XLSX.utils.encode_cell({ r: r, c: c });
+                let t = 's';
+                if (typeof val === 'number') {
+                    t = 'n';
+                }
+                ws[cellRef] = { v: val, t: t };
+                if (styles[styleKey]) {
+                    ws[cellRef].s = styles[styleKey];
+                }
+                if (!wsRows[r]) {
+                    wsRows[r] = { hpt: 18 };
+                }
+            }
+
+            function merge(r1, c1, r2, c2) {
+                merges.push({ s: { r: r1, c: c1 }, e: { r: r2, c: c2 } });
+            }
+
+            // 1. Title Block (Row 0 to 2)
+            setCell(0, 0, "IMPORT TARIFF SHEET", "title");
+            merge(0, 0, 0, 17);
+            setCell(1, 0, `(${mode.toUpperCase()} & FREE DAYS)`, "subtitle");
+            merge(1, 0, 1, 17);
+            setCell(2, 0, "HIND TERMINALS PVT LTD", "subtitle");
+            merge(2, 0, 2, 17);
+
+            // Row 3: Spacer
+            rIdx = 4;
+
+            // 2. Customer Details Block (Row 4 to 9)
+            setCell(rIdx, 0, "CUSTOMER DETAILS", "banner");
+            merge(rIdx, 0, rIdx, 17);
+            for (let c = 1; c <= 17; c++) setCell(rIdx, c, "", "banner");
+            rIdx++;
+
+            // Row 5
+            setCell(rIdx, 0, "TARIFF REF NO", "label");
+            setCell(rIdx, 1, document.getElementById('tariffNo').value, "valueBold");
+            merge(rIdx, 1, rIdx, 6);
+            for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "value");
+            
+            setCell(rIdx, 7, "DATE", "label");
+            setCell(rIdx, 8, document.getElementById('dateToday').value, "value");
+            merge(rIdx, 8, rIdx, 13);
+            for (let c = 9; c <= 13; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 14, "VALID FROM", "label");
+            setCell(rIdx, 15, document.getElementById('dateFrom').value, "value");
+            merge(rIdx, 15, rIdx, 17);
+            for (let c = 16; c <= 17; c++) setCell(rIdx, c, "", "value");
+            rIdx++;
+
+            // Row 6
+            setCell(rIdx, 0, "CUSTOMER NAME", "label");
+            setCell(rIdx, 1, cust, "valueBold");
+            merge(rIdx, 1, rIdx, 6);
+            for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 7, "FREE DAYS", "label");
+            const styleFreeDays = {
+                fill: { fgColor: { rgb: 'FEF9C3' } },
+                font: { name: 'Calibri', sz: 9, bold: true },
+                border: STYLE_BORDER,
+                alignment: { horizontal: 'left' }
+            };
+            const cellRefFreeDays = XLSX.utils.encode_cell({ r: rIdx, c: 8 });
+            ws[cellRefFreeDays] = { v: (document.getElementById('freeDays').value || "0") + " Days", t: 's', s: styleFreeDays };
+            merge(rIdx, 8, rIdx, 13);
+            for (let c = 9; c <= 13; c++) {
+                const cr = XLSX.utils.encode_cell({ r: rIdx, c: c });
+                ws[cr] = { v: "", t: 's', s: styleFreeDays };
+            }
+
+            setCell(rIdx, 14, "TARIFF MODE", "label");
+            setCell(rIdx, 15, mode, "valueCenterBold");
+            merge(rIdx, 15, rIdx, 17);
+            for (let c = 16; c <= 17; c++) setCell(rIdx, c, "", "value");
+            rIdx++;
+
+            // Row 7
+            setCell(rIdx, 0, "DESTUFFING TYPE", "label");
+            setCell(rIdx, 1, destuff, "value");
+            merge(rIdx, 1, rIdx, 6);
+            for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 7, "VOL / MONTH", "label");
+            setCell(rIdx, 8, parseFloat(document.getElementById('volMonth').value) || 0, "valueCenter");
+            merge(rIdx, 8, rIdx, 13);
+            for (let c = 9; c <= 13; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 14, "CUSTOMER TYPE", "label");
+            setCell(rIdx, 15, document.getElementById('customerType').value, "valueCenter");
+            merge(rIdx, 15, rIdx, 17);
+            for (let c = 16; c <= 17; c++) setCell(rIdx, c, "", "value");
+            rIdx++;
+
+            // Row 8
+            setCell(rIdx, 0, "SALES PERSON", "label");
+            setCell(rIdx, 1, document.getElementById('salesPerson').value, "value");
+            merge(rIdx, 1, rIdx, 6);
+            for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 7, "VALID TO", "label");
+            setCell(rIdx, 8, document.getElementById('dateTo').value, "value");
+            merge(rIdx, 8, rIdx, 13);
+            for (let c = 9; c <= 13; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 14, "CHA / FORWARDER", "label");
+            setCell(rIdx, 15, document.getElementById('chaName').value, "value");
+            merge(rIdx, 15, rIdx, 17);
+            for (let c = 16; c <= 17; c++) setCell(rIdx, c, "", "value");
+            rIdx++;
+
+            // Row 9
+            setCell(rIdx, 0, "VALID FOR", "label");
+            setCell(rIdx, 1, document.getElementById('validity').value, "value");
+            merge(rIdx, 1, rIdx, 6);
+            for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 7, "", "label");
+            setCell(rIdx, 8, "", "value");
+            merge(rIdx, 8, rIdx, 13);
+            for (let c = 9; c <= 13; c++) setCell(rIdx, c, "", "value");
+
+            setCell(rIdx, 14, "TARIFF STATUS", "label");
+            const styleStatus = {
+                fill: { fgColor: { rgb: 'DCFCE7' } },
+                font: { name: 'Calibri', sz: 9, bold: true, color: { rgb: '15803D' } },
+                border: STYLE_BORDER,
+                alignment: { horizontal: 'center' }
+            };
+            const cellRefStatus = XLSX.utils.encode_cell({ r: rIdx, c: 15 });
+            ws[cellRefStatus] = { v: document.getElementById('statusBox').innerText, t: 's', s: styleStatus };
+            merge(rIdx, 15, rIdx, 17);
+            for (let c = 16; c <= 17; c++) {
+                const cr = XLSX.utils.encode_cell({ r: rIdx, c: c });
+                ws[cr] = { v: "", t: 's', s: styleStatus };
+            }
+            rIdx++;
+
+            // Row 10: Spacer
+            rIdx++;
+
+            // 3. Destuffing Section side-by-side
+            setCell(rIdx, 0, "1. FACTORY DESTUFFING TARIFF", "bannerLeft");
+            merge(rIdx, 0, rIdx, 8);
+            for (let c = 1; c <= 8; c++) setCell(rIdx, c, "", "bannerLeft");
+
+            setCell(rIdx, 9, "2. ICD DESTUFFING WEIGHT SLAB", "bannerLeft");
+            merge(rIdx, 9, rIdx, 17);
+            for (let c = 10; c <= 17; c++) setCell(rIdx, c, "", "bannerLeft");
+            rIdx++;
+
+            // Row 12 (Subheaders)
+            setCell(rIdx, 0, "", "headerNormal");
+            setCell(rIdx, 1, "DISCOUNTED TARIFF (INR)", "headerGreen");
+            merge(rIdx, 1, rIdx, 7);
+            for (let c = 2; c <= 7; c++) setCell(rIdx, c, "", "headerGreen");
+            setCell(rIdx, 8, "TOTAL BILLING", "headerBilling");
+            
+            setCell(rIdx, 9, "", "headerNormal");
+            setCell(rIdx, 10, "DISCOUNTED TARIFF (INR)", "headerGreen");
+            merge(rIdx, 10, rIdx, 16);
+            for (let c = 11; c <= 16; c++) setCell(rIdx, c, "", "headerGreen");
+            setCell(rIdx, 17, "TOTAL BILLING", "headerBilling");
+            rIdx++;
+
+            // Row 13 (Headers)
+            setCell(rIdx, 0, "WEIGHT SLAB", "headerNormal");
+            setCell(rIdx, 1, "TERMINAL HANDING", "headerGreen");
+            setCell(rIdx, 2, "INFRA.", "headerGreen");
+            setCell(rIdx, 3, "WEIGHMENT", "headerGreen");
+            setCell(rIdx, 4, "ENERGY SURCHARGE", "headerGreen");
+            setCell(rIdx, 5, "EIC/CONG", "headerGreen");
+            setCell(rIdx, 6, "PORT SSR", "headerGreen");
+            setCell(rIdx, 7, "MASS SURCHARGE", "headerGreen");
+            setCell(rIdx, 8, "", "headerBilling");
+            merge(rIdx - 1, 8, rIdx, 8); // vertical merge total billing
+            
+            setCell(rIdx, 9, "WEIGHT SLAB", "headerNormal");
+            setCell(rIdx, 10, "DESTUFF", "headerGreen");
+            setCell(rIdx, 11, "THC", "headerGreen");
+            setCell(rIdx, 12, "INFRA.", "headerGreen");
+            setCell(rIdx, 13, "WEIGHT", "headerGreen");
+            setCell(rIdx, 14, "ENERGY", "headerGreen");
+            setCell(rIdx, 15, "EIC/CONG", "headerGreen");
+            setCell(rIdx, 16, "PORT SSR", "headerGreen");
+            setCell(rIdx, 17, "MASS SURCHARGE", "headerGreen");
+            setCell(rIdx, 18, "", "headerBilling");
+            merge(rIdx - 1, 17, rIdx, 17); // vertical merge total billing
+            rIdx++;
+
+            // Slabs Data Fill (Rows 14 to 17)
+            const slabs = ["(20) 0 - 27MT", "(20) 27 - 30MT", "(20) > 31MT", "For 40\""];
+            for (let i = 0; i < 4; i++) {
+                const r = rIdx + i;
+                
+                // Factory data values
+                setCell(r, 0, slabs[i], "valueBold");
+                for (let k = 0; k < 7; k++) {
+                    const val = parseFloat(document.getElementById(`tableFactory_${i}_d${k}`).value) || 0;
+                    setCell(r, 1 + k, val, val > 0 ? "valueRightDiscounted" : "valueRight");
+                }
+                
+                let billingValFactory = 0;
+                const tableElFactory = document.getElementById('tableFactory');
+                if (tableElFactory) {
+                    const row = tableElFactory.querySelector(`tbody tr:nth-child(${i+1})`);
+                    if (row) {
+                        const cell = row.querySelector('td:last-child');
+                        if (cell) billingValFactory = parseFloat(cell.innerText) || 0;
+                    }
+                }
+                setCell(r, 8, billingValFactory, "valueRight");
+
+                // ICD data values
+                setCell(r, 9, slabs[i], "valueBold");
+                for (let k = 0; k < 8; k++) {
+                    const val = parseFloat(document.getElementById(`tableICD_${i}_d${k}`).value) || 0;
+                    setCell(r, 10 + k, val, val > 0 ? "valueRightDiscounted" : "valueRight");
+                }
+                
+                let billingValICD = 0;
+                const tableElICD = document.getElementById('tableICD');
+                if (tableElICD) {
+                    const row = tableElICD.querySelector(`tbody tr:nth-child(${i+1})`);
+                    if (row) {
+                        const cell = row.querySelector('td:last-child');
+                        if (cell) billingValICD = parseFloat(cell.innerText) || 0;
+                    }
+                }
+                setCell(r, 17, billingValICD, "valueRight");
+            }
+            rIdx += 4;
+
+            // Spacer
+            rIdx++;
+
+            // 4. Transport & Incentive Section Side-by-Side (Row 19)
+            wsRows[rIdx] = { hpt: 22 };
+            setCell(rIdx, 0, "3. TRANSPORT TARIFF", "bannerLeft");
+            merge(rIdx, 0, rIdx, 6);
+            for (let c = 1; c <= 6; c++) setCell(rIdx, c, "", "bannerLeft");
+
+            setCell(rIdx, 7, "4. INCENTIVE DETAILS", "bannerLeft");
+            merge(rIdx, 7, rIdx, 14);
+            for (let c = 8; c <= 14; c++) setCell(rIdx, c, "", "bannerLeft");
+            rIdx++;
+
+            // Row 20 Subheaders
+            wsRows[rIdx] = { hpt: 22 };
+            setCell(rIdx, 0, "TRANSPORTER", "headerNormal");
+            setCell(rIdx, 1, "ORIGIN", "headerNormal");
+            setCell(rIdx, 2, "DESTINATION", "headerNormal");
+            setCell(rIdx, 3, "RETURN EMPTY", "headerNormal");
+            setCell(rIdx, 4, "DISCOUNT (INR)", "headerNormal");
+            merge(rIdx, 4, rIdx, 6);
+            for (let c = 5; c <= 6; c++) setCell(rIdx, c, "", "headerNormal");
+
+            setCell(rIdx, 7, "LINE (MSC / NON MSC)", "headerNormal");
+            setCell(rIdx, 8, "DISCOUNT 20\"", "headerNormal");
+            setCell(rIdx, 9, "DISCOUNT 40\"", "headerNormal");
+            setCell(rIdx, 10, "REMARKS", "headerNormal");
+            merge(rIdx, 10, rIdx, 14);
+            for (let c = 11; c <= 14; c++) setCell(rIdx, c, "", "headerNormal");
+            rIdx++;
+
+            // Dynamic Rows Fill
+            const tbodyTrans = document.getElementById('tbodyTransport');
+            const tbodyInc = document.getElementById('tbodyIncentive');
+            const transTrs = tbodyTrans ? tbodyTrans.querySelectorAll('tr') : [];
+            const incTrs = tbodyInc ? tbodyInc.querySelectorAll('tr') : [];
+            const maxRows = Math.max(transTrs.length, incTrs.length);
+
+            for (let i = 0; i < maxRows; i++) {
+                const r = rIdx + i;
+                
+                // Transport row
+                if (i < transTrs.length) {
+                    const tr = transTrs[i];
+                    const selectEl = tr.querySelector('select');
+                    if (selectEl) {
+                        const uid = selectEl.id.split('_trans')[0];
+                        const trans = document.getElementById(`${uid}_trans`).value;
+                        const dest = document.getElementById(`${uid}_dest`).value;
+                        const disc = parseFloat(document.getElementById(`${uid}_disc`).value) || 0;
+                        const ret = document.getElementById(`${uid}_ret`).value;
+                        
+                        setCell(r, 0, trans, "valueCenterBold");
+                        setCell(r, 1, "Kilaraipur", "valueCenter");
+                        setCell(r, 2, dest, "valueCenter");
+                        setCell(r, 3, ret, "valueCenter");
+                        setCell(r, 4, disc, disc > 0 ? "valueRightDiscounted" : "valueRight");
+                        merge(r, 4, r, 6);
+                        for(let c = 5; c <= 6; c++) setCell(r, c, "", "value");
+                    }
+                } else {
+                    for(let c = 0; c <= 6; c++) setCell(r, c, "", "value");
+                    merge(r, 4, r, 6);
+                }
+
+                // Incentive row
+                if (i < incTrs.length) {
+                    const tr = incTrs[i];
+                    const selectEl = tr.querySelector('select');
+                    if (selectEl) {
+                        const uid = selectEl.id.split('_line')[0];
+                        const line = document.getElementById(`${uid}_line`).value;
+                        const d20 = parseFloat(document.getElementById(`${uid}_d20`).value) || 0;
+                        const d40 = parseFloat(document.getElementById(`${uid}_d40`).value) || 0;
+                        const rem = document.getElementById(`${uid}_rem`).value;
+
+                        setCell(r, 7, line, "valueCenterBold");
+                        setCell(r, 8, d20, d20 > 0 ? "valueRightDiscounted" : "valueRight");
+                        setCell(r, 9, d40, d40 > 0 ? "valueRightDiscounted" : "valueRight");
+                        setCell(r, 10, rem, "value");
+                        merge(r, 10, r, 14);
+                        for(let c = 11; c <= 14; c++) setCell(r, c, "", "value");
+                    }
+                } else {
+                    for(let c = 7; c <= 9; c++) setCell(r, c, "", "value");
+                    setCell(r, 10, "", "value");
+                    merge(r, 10, r, 14);
+                    for(let c = 11; c <= 14; c++) setCell(r, c, "", "value");
+                }
+            }
+            rIdx += maxRows;
+
+            // Spacer
+            rIdx++;
+
+            // 5. Customer List banner & rows
+            const customerListVal = document.getElementById('customerListBox') ? document.getElementById('customerListBox').value : "";
+            const customers = customerListVal ? customerListVal.split(',').map(s => s.trim()).filter(Boolean) : [];
+            if (customers.length > 0) {
+                wsRows[rIdx] = { hpt: 22 };
+                setCell(rIdx, 0, "CUSTOMER LIST (ADD MULTIPLE)", "bannerLeft");
+                merge(rIdx, 0, rIdx, 6);
+                for (let c = 1; c <= 6; c++) setCell(rIdx, c, "", "bannerLeft");
+                rIdx++;
+
+                wsRows[rIdx] = { hpt: 18 };
+                setCell(rIdx, 0, "SR. NO.", "headerNormal");
+                setCell(rIdx, 1, "CUSTOMER NAME", "headerNormal");
+                merge(rIdx, 1, rIdx, 6);
+                for (let c = 2; c <= 6; c++) setCell(rIdx, c, "", "headerNormal");
+                rIdx++;
+
+                customers.forEach((c, idx) => {
+                    const r = rIdx + idx;
+                    setCell(r, 0, idx + 1, "valueCenter");
+                    setCell(r, 1, c, "valueBold");
+                    merge(r, 1, r, 6);
+                    for(let col = 2; col <= 6; col++) setCell(r, col, "", "value");
+                });
+                rIdx += customers.length;
+            }
+
+            // Write range & workbook
+            ws['!merges'] = merges;
+            const endRef = XLSX.utils.encode_cell({ r: rIdx + 1, c: 17 });
+            ws['!ref'] = `A1:${endRef}`;
+
+            XLSX.utils.book_append_sheet(wb, ws, "Tariff Sheet");
+
+            // Write as actual native binary XLSX
+            XLSX.writeFile(wb, `${cust.replace(/\s+/g, '_')}_Tariff.xlsx`);
         }
 
         function copyToClipboard() { const el = document.getElementById('printArea'), oz = document.body.style.zoom; document.body.style.zoom = "100%"; html2canvas(el, { scale: 2, useCORS: true }).then(c => { const sc = document.createElement('canvas'); sc.width = c.width * 0.6; sc.height = c.height * 0.6; sc.getContext('2d').drawImage(c, 0, 0, sc.width, sc.height); sc.toBlob(b => navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(() => alert("Copied!")), 'image/png', 0.9); document.body.style.zoom = oz; }); }
