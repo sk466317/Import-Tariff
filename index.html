@@ -10,18 +10,19 @@
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        body { background-color: #1f2937; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #e9d5ac; zoom: 90%; }
+        body { background-color: #c9ccd3 !important; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #0f172a; zoom: 90%; }
         @media print {
             @page { size: A4 landscape; margin: 5mm; }
             body { background-color: white !important; color: black !important; zoom: 100%; }
-            .page-container { box-shadow: none !important; border: none !important; width: 100% !important; margin: 0 !important; max-width: 100% !important; }
+            .page-container, #viewerReportArea { box-shadow: none !important; border: none !important; width: 100% !important; margin: 0 !important; max-width: 100% !important; background-color: white !important; }
+            #viewerReportArea > div { background-color: white !important; border: 1px solid #000 !important; }
             .no-print { display: none !important; }
             input, select, textarea { border: none !important; background: transparent !important; padding: 0 !important; resize: none; color: black !important; appearance: none; }
             .bg-header-public { background-color: #fff !important; color: #dc2626 !important; font-size: 0.55rem !important; line-height: 1.05 !important; white-space: normal !important; text-transform: none !important; }
             .bg-header-discount { background-color: #15803d !important; color: white !important; }
             select { appearance: none; -webkit-appearance: none; }
         }
-        .pdf-mode .no-pdf, .pdf-mode button { display: none !important; } 
+        .pdf-mode .no-pdf, .pdf-mode .no-print, .pdf-mode button { display: none !important; } 
         .pdf-mode .bg-header-public { color: #dc2626 !important; font-size: 0.55rem !important; line-height: 1.05 !important; }
         .pdf-mode th, .pdf-mode td { border: 0.5px solid #4b5563 !important; padding: 3px 4px !important; }
         #pdfCustomerListSection { display: none; }
@@ -80,26 +81,357 @@
             background-color: transparent !important;
             padding: 0 !important;
         }
-        .input-field { border: 1px solid #6b7280; border-radius: 4px; padding: 4px 8px; width: 100%; font-size: 0.75rem; background-color: #f3f4f6; color: #111827; font-weight: 700; transition: 0.2s; }
-        
-        /* YELLOW HIGHLIGHT ON FOCUS (CURSOR) */
-        .input-field:focus, input:focus, select:focus, textarea:focus { 
-            outline: none; 
-            border-color: #ca8a04 !important; 
-            background-color: #fef08a !important; /* Yellow-200 */
-            color: #000 !important;
-            box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.3);
-            transform: scale(1.02);
-            z-index: 10;
+        /* VISUAL BASIC / WINFORMS ENTERPRISE ERP THEME (MATCHING SCREENSHOT) */
+        .page-container { 
+            background-color: #ffffff !important;
+            border: 2px solid #0b3866 !important; 
+            border-radius: 3px !important; 
+            box-shadow: 0 4px 18px rgba(0,0,0,0.22) !important; 
         }
 
-        .tariff-table { width: 100%; border-collapse: collapse; font-size: 0.65rem; table-layout: fixed; } 
-        .tariff-table th { border: 1px solid #fff; padding: 5px 2px; text-align: center; font-weight: 800; text-transform: uppercase; overflow: hidden; }
-        .bg-header-public { background-color: #fff !important; color: #dc2626 !important; font-size: 0.55rem !important; line-height: 1.05 !important; white-space: normal !important; text-transform: none !important; }
-        .public-revision-note { font-size: 0.54rem; font-weight: 800; }
-        .tariff-table td { border: 1px solid #9ca3af; padding: 2px; text-align: center; background-color: white; color: black; }
-        .tariff-table input, .tariff-table select { width: 100%; text-align: center; background: transparent; border: none; font-size: 0.7rem; font-weight: 700; color: #111827; outline: none; transition: 0.2s; }
-        .tariff-table textarea { width: 100%; text-align: left; background: transparent; border: none; font-size: 0.7rem; font-weight: 700; color: #111827; resize: none; padding: 2px; line-height: 1.1; transition: 0.2s; }
+        /* Top Command Toolbar - Solid Navy WinForms ToolStrip */
+        #topControls > div {
+            background-color: #0b3866 !important;
+            border: 2px solid #072545 !important;
+            border-radius: 3px !important;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.25) !important;
+            padding: 8px 12px !important;
+        }
+
+        /* Tactile WinForms / VB Buttons (3D Bevel, Segoe UI) */
+        .btn-uniform { 
+            height: 28px !important; 
+            padding: 0 11px !important; 
+            font-size: 11px !important; 
+            font-weight: 800 !important; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+            border-radius: 2px !important; 
+            display: inline-flex; 
+            align-items: center; 
+            justify-content: center; 
+            white-space: nowrap; 
+            transition: all 0.1s; 
+            border: 1px solid #7092b7 !important;
+            box-shadow: inset 1px 1px 0 #ffffff, inset -1px -1px 0 rgba(0,0,0,0.18), 1px 1px 2px rgba(0,0,0,0.2) !important;
+            letter-spacing: 0.2px;
+            cursor: pointer;
+        }
+        .btn-uniform:hover { 
+            filter: brightness(0.97) !important; 
+        }
+        .btn-uniform:active {
+            box-shadow: inset 1px 1px 3px rgba(0,0,0,0.3) !important;
+            transform: translateY(1px) !important;
+        }
+
+        /* Distinct WinForms Button Palette (as in Screenshot) */
+        .btn-vb-purple { background-color: #ede9fe !important; color: #3730a3 !important; border-color: #c4b5fd !important; }
+        .btn-vb-sky    { background-color: #e0f2fe !important; color: #0369a1 !important; border-color: #7dd3fc !important; }
+        .btn-vb-teal   { background-color: #ccfbf1 !important; color: #0f766e !important; border-color: #5eead4 !important; }
+        .btn-vb-rose   { background-color: #fee2e2 !important; color: #991b1b !important; border-color: #fca5a5 !important; }
+        .btn-vb-green  { background-color: #dcfce7 !important; color: #166534 !important; border-color: #86efac !important; }
+        .btn-vb-indigo { background-color: #e0e7ff !important; color: #3730a3 !important; border-color: #a5b4fc !important; }
+        .btn-vb-amber  { background-color: #ffedd5 !important; color: #9a3412 !important; border-color: #fdba74 !important; }
+        .btn-vb-save   { background-color: #22c55e !important; color: #ffffff !important; border-color: #15803d !important; text-shadow: 0 1px 1px rgba(0,0,0,0.35) !important; }
+        .btn-vb-slate  { background-color: #e2e8f0 !important; color: #1e293b !important; border-color: #94a3b8 !important; }
+        .btn-vb-gold   { background-color: #fef08a !important; color: #854d0e !important; border-color: #fde047 !important; }
+
+        /* Master Inputs Panel - Classic VB GroupBox */
+        .master-panel {
+            background-color: #e9eef5 !important;
+            border: 2px solid #0b3866 !important;
+            border-radius: 2px !important;
+            box-shadow: inset 1px 1px 0 #ffffff, 0 1px 3px rgba(0,0,0,0.08) !important;
+        }
+
+        /* Input Fields - Crisp White Box with Solid WinForms Border */
+        .input-field { 
+            border: 1.5px solid #7092b7 !important; 
+            border-radius: 2px !important; 
+            padding: 3px 6px !important; 
+            width: 100%; 
+            font-size: 11px !important; 
+            background-color: #ffffff !important; 
+            color: #000000 !important; 
+            font-weight: 800 !important; 
+            box-shadow: inset 1px 1px 2px rgba(0,0,0,0.06) !important;
+            transition: border-color 0.1s; 
+        }
+        
+        /* High-Visibility Focus Cursor (WinForms ERP Highlight) */
+        .input-field:focus, input:focus, select:focus, textarea:focus { 
+            outline: none !important; 
+            border-color: #ca8a04 !important; 
+            border-width: 2px !important;
+            background-color: #fef9c3 !important; 
+            color: #000000 !important; 
+            box-shadow: 0 0 0 2px rgba(202, 138, 4, 0.25) !important; 
+        }
+
+        /* Solid DataGrid Tables (WinForms DataGridView Style) */
+        /* High-End Polished Tariff Tables - Refined Fonts & Zebra Striping */
+        .tariff-table { 
+            width: 100%; 
+            border-collapse: collapse !important; 
+            font-size: 0.70rem !important; 
+            table-layout: fixed; 
+            border: 2px solid #1e3a8a !important; 
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+            border-radius: 0 0 4px 4px !important;
+            overflow: hidden !important;
+        } 
+        #tableICD {
+            border: 2px solid #581c87 !important;
+        }
+        .tariff-table th { 
+            border: 1px solid #94a3b8 !important; 
+            padding: 4px 2px !important; 
+            text-align: center; 
+            font-weight: 700 !important; 
+            text-transform: uppercase; 
+            overflow: hidden; 
+            letter-spacing: 0.25px;
+            font-size: 0.67rem !important;
+        }
+        
+        /* Modern Attractive Top Header Slabs */
+        .bg-header-weight {
+            background: #0f172a !important;
+            color: #f8fafc !important;
+            font-weight: 750 !important;
+            font-size: 0.71rem !important;
+            letter-spacing: 0.4px;
+        }
+        .bg-header-public { 
+            background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%) !important; 
+            color: #991b1b !important; 
+            font-size: 0.73rem !important; 
+            font-weight: 750 !important;
+            line-height: 1.15 !important; 
+            white-space: normal !important; 
+            text-transform: uppercase !important; 
+            border: 1px solid #f87171 !important; 
+            border-bottom: 2px solid #dc2626 !important;
+            letter-spacing: 0.4px;
+        }
+        .public-revision-note { 
+            font-size: 0.55rem !important; 
+            font-weight: 600 !important; 
+            color: #b91c1c !important;
+            display: block;
+            margin-top: 1px;
+            text-transform: none;
+        }
+        .bg-header-discount { 
+            background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%) !important; 
+            color: #14532d !important; 
+            font-size: 0.73rem !important; 
+            font-weight: 750 !important;
+            line-height: 1.15 !important; 
+            white-space: normal !important; 
+            text-transform: uppercase !important; 
+            border: 1px solid #86efac !important; 
+            border-bottom: 2px solid #16a34a !important;
+            letter-spacing: 0.4px;
+        }
+        .bg-header-total {
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%) !important;
+            color: #ffffff !important;
+            font-weight: 750 !important;
+            font-size: 0.71rem !important;
+            border-bottom: 2px solid #38bdf8 !important;
+            letter-spacing: 0.4px;
+        }
+        .total-billing-note {
+            color: #38bdf8 !important;
+            font-size: 0.54rem !important;
+            font-weight: 600 !important;
+            display: block;
+        }
+
+        /* Clean Seamless Cells with Zebra Striping (Light & Halki Dark) */
+        .tariff-table td { 
+            border: 1px solid #cbd5e1 !important; 
+            padding: 2px 2px !important; 
+            text-align: center; 
+            color: #0f172a; 
+            font-size: 0.71rem !important;
+            font-weight: 600; 
+            transition: background-color 0.12s ease-in-out;
+        }
+        
+        /* 1. Odd Rows: Clean Crisp Light / White */
+        .tariff-table tbody tr:nth-child(odd) td {
+            background-color: #ffffff !important;
+        }
+        
+        /* 2. Even Rows: Soft Subtle Tinted Gray-Blue (Halki Dark) */
+        .tariff-table tbody tr:nth-child(even) td {
+            background-color: #eef2f6 !important;
+        }
+        
+        /* Interactive Row Hover */
+        .tariff-table tbody tr:hover td:not(.tariff-cell-final) {
+            background-color: #e2e8f0 !important;
+        }
+
+        /* Weight Slab Column */
+        .tariff-table tbody tr:nth-child(odd) td.weight-slab-cell {
+            background-color: #f8fafc !important;
+            color: #1e293b !important;
+            font-weight: 650 !important;
+            font-size: 0.70rem !important;
+            text-align: left !important;
+            padding-left: 8px !important;
+            border-left: 3.5px solid #2563eb !important;
+        }
+        .tariff-table tbody tr:nth-child(even) td.weight-slab-cell {
+            background-color: #e2e8f0 !important;
+            color: #0f172a !important;
+            font-weight: 650 !important;
+            font-size: 0.70rem !important;
+            text-align: left !important;
+            padding-left: 8px !important;
+            border-left: 3.5px solid #1d4ed8 !important;
+        }
+        #tableICD tbody tr:nth-child(odd) td.weight-slab-cell {
+            border-left: 3.5px solid #7c3aed !important;
+        }
+        #tableICD tbody tr:nth-child(even) td.weight-slab-cell {
+            border-left: 3.5px solid #6d28d9 !important;
+        }
+
+        /* Total Public Column (ptotal) */
+        .tariff-table tbody tr:nth-child(odd) td.tariff-cell-ptotal {
+            background-color: #f0f7ff !important;
+            color: #1e3a8a !important;
+            font-weight: 700 !important;
+        }
+        .tariff-table tbody tr:nth-child(even) td.tariff-cell-ptotal {
+            background-color: #e0f0fe !important;
+            color: #1e3a8a !important;
+            font-weight: 700 !important;
+        }
+
+        /* Total Discount Column (dtotal) */
+        .tariff-table tbody tr:nth-child(odd) td.tariff-cell-dtotal {
+            background-color: #fff1f2 !important;
+            color: #b91c1c !important;
+            font-weight: 700 !important;
+        }
+        .tariff-table tbody tr:nth-child(even) td.tariff-cell-dtotal {
+            background-color: #ffe4e6 !important;
+            color: #b91c1c !important;
+            font-weight: 700 !important;
+        }
+
+        /* Net Billing Final Column */
+        .tariff-table tbody tr:nth-child(odd) td.tariff-cell-final {
+            background-color: #0f172a !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+        .tariff-table tbody tr:nth-child(even) td.tariff-cell-final {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            font-weight: 700 !important;
+        }
+
+        /* STRICTLY REMOVE ALL INNER BOX BORDERS FROM INPUTS */
+        .tariff-table input, 
+        .tariff-table select,
+        .tariff-table textarea,
+        .view-mode .tariff-table input,
+        .view-mode .tariff-table select,
+        .view-mode .tariff-table textarea,
+        body .tariff-table input,
+        body.view-mode .tariff-table input { 
+            width: 100% !important; 
+            height: 100% !important;
+            text-align: center !important; 
+            background: transparent !important; 
+            background-color: transparent !important;
+            border: none !important; 
+            border-width: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            font-size: 0.71rem !important; 
+            font-weight: 600 !important; /* Balanced semi-bold */
+            padding: 2px 0 !important;
+            margin: 0 !important;
+            border-radius: 0 !important;
+        }
+        .tariff-table td:has(input:focus) {
+            background-color: #ecfdf5 !important;
+            box-shadow: inset 0 0 0 2px #10b981 !important;
+        }
+        .tariff-table td:has(input:focus) input {
+            color: #047857 !important;
+            font-weight: 700 !important;
+        }
+
+        /* Transport & Incentive Tables Zebra Striping */
+        #tbodyTransport tr:nth-child(odd) td,
+        #tbodyIncentive tr:nth-child(odd) td {
+            background-color: #ffffff !important;
+        }
+        #tbodyTransport tr:nth-child(even) td,
+        #tbodyIncentive tr:nth-child(even) td {
+            background-color: #f1f5f9 !important;
+        }
+        #tbodyTransport tr td input,
+        #tbodyTransport tr td select,
+        #tbodyTransport tr td textarea,
+        #tbodyIncentive tr td select,
+        #tbodyIncentive tr td input {
+            font-weight: 600 !important;
+            font-size: 0.71rem !important;
+            background: transparent !important;
+        }
+
+        /* Gradients for Headers */
+        .bg-gradient-factory {
+            background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #0f2b5c 100%) !important;
+            border-color: #1e3a8a !important;
+        }
+        .bg-gradient-icd {
+            background: linear-gradient(135deg, #581c87 0%, #6b21a8 50%, #3b0764 100%) !important;
+            border-color: #581c87 !important;
+        }
+        .bg-gradient-expired {
+            background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 50%, #450a0a 100%) !important;
+            border-color: #991b1b !important;
+        }
+
+        /* Section Title Bars - Deep Royal Navy (Matching Screenshot Header) */
+        #factoryHeader, #icdHeader, .section-transport-header, .section-incentive-header {
+            background: #0b3866 !important;
+            border: 1.5px solid #072545 !important;
+            border-bottom: none !important;
+            border-radius: 2px 2px 0 0 !important;
+        }
+
+        /* Day-wise PDF Page Break Styles */
+        .pdf-subsequent-header { display: none; }
+        .pdf-mode .pdf-subsequent-header { display: block !important; }
+        .pdf-page-break-before,
+        .pdf-mode .pdf-page-break-before {
+            page-break-before: always !important;
+            break-before: page !important;
+            margin-top: 0 !important;
+            padding-top: 4px !important;
+        }
+        .pdf-page-break-marker {
+            page-break-before: always !important;
+            break-before: page !important;
+            height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            line-height: 0 !important;
+        }
+        .pdf-mode .tariff-table { page-break-inside: avoid !important; break-inside: avoid !important; }
+        .pdf-mode .dynamic-table-wrapper { page-break-inside: avoid !important; break-inside: avoid !important; }
+        .pdf-mode #factorySection, .pdf-mode #icdSection { page-break-inside: avoid !important; break-inside: avoid !important; }
         
         /* VIEW MODE STYLES - Updated for Black Borders */
         .view-mode .input-field, .view-mode input, .view-mode select, .view-mode textarea { 
@@ -168,21 +500,20 @@
         .btn-upload-save:hover { background-color: #218838; }
         .btn-upload-save:disabled { background-color: #ccc; cursor: not-allowed; }
         .bulk-row-selected { background-color: #eff6ff !important; }
-<style>
-    /* मौजूदा स्टाइल्स के बाद जोड़ें */
-    .view-mode button {
-        pointer-events: none !important;
-        opacity: 0.5 !important;
-        cursor: not-allowed !important;
-    }
-    
-    /* विशेष रूप से Add Free Days बटन के लिए (अगर जरूरी हो) */
-    .view-mode .btn-add-free-days {
-        pointer-events: none !important;
-        opacity: 0.5 !important;
-        cursor: not-allowed !important;
-    }
-</style>
+
+        /* View Mode button styling */
+        .view-mode button {
+            pointer-events: none !important;
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+        }
+        
+        /* विशेष रूप से Add Free Days बटन के लिए (अगर जरूरी हो) */
+        .view-mode .btn-add-free-days {
+            pointer-events: none !important;
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+        }
     </style>
 </head>
 <body class="p-2 md:p-4 overflow-hidden" id="mainBody">
@@ -193,7 +524,7 @@
             <div class="mb-6 flex justify-center"><img src="https://www.hindterminals.com/adminAssets/img/siteSetting/1751544020_header.png" alt="Hind Terminals Logo" class="h-20 object-contain bg-white p-2 rounded"></div>
             <h2 class="text-xl font-bold text-white mb-1">Import Tariff Sheet Generator</h2>
             <p class="text-gray-400 text-xs mb-6">Hind Terminals Pvt Ltd</p>
-            <input type="password" id="accessPass" class="w-full border-2 border-gray-600 rounded-lg p-3 text-center text-lg mb-4 bg-gray-700 text-white outline-none" placeholder="Enter Password">
+            <input type="password" id="accessPass" onkeydown="if(event.key==='Enter') checkAccess()" class="w-full border-2 border-gray-600 rounded-lg p-3 text-center text-lg mb-4 bg-gray-700 text-white outline-none" placeholder="Enter Password">
             <button onclick="checkAccess()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg transition">UNLOCK</button>
         </div>
     </div>
@@ -208,6 +539,7 @@
                     <div class="flex bg-indigo-800 rounded p-1 gap-1">
                         <button onclick="showReport('Discounted')" class="px-3 py-1 text-xs font-bold rounded hover:bg-indigo-600 bg-indigo-600" id="btnRepDisc">Discounted</button>
                         <button onclick="showReport('FreeDays')" class="px-3 py-1 text-xs font-bold rounded hover:bg-indigo-600" id="btnRepFree">Free Days</button>
+                        <button onclick="showReport('Mass Discount')" class="px-3 py-1 text-xs font-bold rounded hover:bg-indigo-600" id="btnRepMass">Mass Discount</button>
                         <button onclick="showReport('Expired')" class="px-3 py-1 text-xs font-bold rounded hover:bg-indigo-600 text-red-200" id="btnRepExp">Expired</button>
                     </div>
                 </div>
@@ -301,7 +633,7 @@
                 <input type="text" id="uploadCustomerName" readonly class="w-full bg-gray-100 border border-gray-300 rounded p-2 text-sm font-bold text-gray-600">
             </div>
 
-            <label class="block text-sm font-bold text-gray-700 mb-1">Upload Document <span class="text-red-600">*</span>:</label>
+            <label class="block text-sm font-bold text-gray-700 mb-1">Upload Document (Optional):</label>
             <div class="upload-box" onclick="document.getElementById('cloudFileInput').click()">
                 <span style="font-size:24px;">📂</span><br>
                 <span id="uploadStatusText" class="text-sm font-bold text-gray-600">Click to Upload PDF/JPG</span>
@@ -335,27 +667,25 @@
     <!-- TOP CONTROLS -->
     <div class="sticky top-0 z-50 max-w-[1400px] mx-auto mb-4 no-print opacity-0 transition-opacity duration-500" id="topControls">
         <div class="bg-gray-500 border-l-4 border-blue-600 p-3 rounded shadow-md flex flex-col justify-between gap-3">
-            <div class="flex flex-wrap gap-2 items-center justify-end w-full border-b border-gray-200 pb-2">
+            <div id="adminActionRow" class="flex flex-wrap gap-2 items-center justify-end w-full border-b border-gray-200 pb-2">
                 <span id="modeBadge" class="hidden bg-gray-200 text-gray-600 px-3 py-1 rounded text-xs font-extrabold uppercase border border-gray-400 mr-auto">READ ONLY</span>
-                <button onclick="openReports()" class="btn-uniform bg-indigo-600 hover:bg-indigo-700 text-white"><i class="fas fa-chart-pie mr-2"></i> Reports</button>
-                <button onclick="sendEmail()" class="btn-uniform bg-blue-500 hover:bg-blue-600 text-white"><i class="fas fa-envelope mr-2"></i> Email</button>
-                <button onclick="copyToClipboard()" class="btn-uniform bg-teal-600 hover:bg-teal-700 text-white"><i class="fas fa-copy mr-2"></i> Screenshot</button>
-                <button onclick="downloadPDF()" class="btn-uniform bg-red-600 hover:bg-red-700 text-white"><i class="fas fa-file-pdf mr-2"></i> PDF</button>
-                <button onclick="downloadExcel()" class="btn-uniform bg-emerald-600 hover:bg-emerald-700 text-white"><i class="fas fa-file-excel mr-2"></i> Excel</button>
-                <button onclick="openBulkApprovalModal()" class="btn-uniform bg-sky-700 hover:bg-sky-800 text-white"><i class="fas fa-user-check mr-2"></i> Bulk Approval</button>
+                <button onclick="openReports()" class="btn-uniform btn-vb-purple"><i class="fas fa-chart-pie mr-1.5"></i> Reports</button>
+                <button onclick="sendEmail()" class="btn-uniform btn-vb-sky"><i class="fas fa-envelope mr-1.5"></i> Email</button>
+                <button onclick="copyToClipboard()" class="btn-uniform btn-vb-teal"><i class="fas fa-copy mr-1.5"></i> Screenshot</button>
+                <button onclick="downloadPDF()" class="btn-uniform btn-vb-rose"><i class="fas fa-file-pdf mr-1.5"></i> PDF</button>
+                <button onclick="downloadExcel()" class="btn-uniform btn-vb-green"><i class="fas fa-file-excel mr-1.5"></i> Excel</button>
+                <button onclick="openBulkApprovalModal()" class="btn-uniform btn-vb-indigo"><i class="fas fa-user-check mr-1.5"></i> Bulk Approval</button>
                 <div class="relative inline-block">
                     <input type="file" id="approvalUpload" class="hidden" accept=".pdf,.jpg,.jpeg,.png" onchange="handleApproval(this)">
-                    <!-- Existing Local Upload (Optional) -->
-                    <!-- <button onclick="document.getElementById('approvalUpload').click()" class="btn-uniform bg-yellow-600 hover:bg-yellow-700 text-white border border-yellow-500"><i class="fas fa-file-upload mr-2"></i> Local Upload</button> -->
                 </div>
-                <button onclick="enableEdit()" id="btnEdit" class="hidden btn-uniform bg-orange-500 hover:bg-orange-600 text-white"><i class="fas fa-edit mr-2"></i> Edit</button>
-                <button onclick="revalidateRecord()" id="btnRevalid" class="hidden btn-uniform bg-purple-600 hover:bg-purple-700 text-white"><i class="fas fa-copy mr-2"></i> Revalid</button>
-                <button onclick="deleteCurrentRecord()" id="btnDeleteRecord" class="hidden btn-uniform bg-rose-700 hover:bg-rose-800 text-white"><i class="fas fa-trash mr-2"></i> Delete Record</button>
-                <div class="w-px h-6 bg-gray-300 mx-1"></div>
+                <button onclick="enableEdit()" id="btnEdit" class="hidden btn-uniform btn-vb-amber"><i class="fas fa-edit mr-1.5"></i> Edit</button>
+                <button onclick="revalidateRecord()" id="btnRevalid" class="hidden btn-uniform btn-vb-purple"><i class="fas fa-copy mr-1.5"></i> Revalid</button>
+                <button onclick="deleteCurrentRecord()" id="btnDeleteRecord" class="hidden btn-uniform btn-vb-rose"><i class="fas fa-trash mr-1.5"></i> Delete Record</button>
+                <div class="w-px h-6 bg-blue-400 mx-1"></div>
                 <!-- Changed onclick to preSaveCheck -->
-                <button id="btnSave" onclick="preSaveCheck()" class="btn-uniform bg-green-600 hover:bg-green-700 text-white animate-pulse"><i class="fas fa-save mr-2"></i> SAVE / UPDATE</button>
-                <button onclick="window.print()" class="btn-uniform bg-blue-600 hover:bg-blue-700 text-white w-10 !px-0"><i class="fas fa-print"></i></button>
-                <button type="button" onclick="resetForm()" class="btn-uniform bg-red-500 hover:bg-red-600 text-white"><i class="fas fa-plus mr-2"></i> New</button>
+                <button id="btnSave" onclick="preSaveCheck()" class="btn-uniform btn-vb-save animate-pulse"><i class="fas fa-save mr-1.5"></i> SAVE / UPDATE</button>
+                <button onclick="window.print()" class="btn-uniform btn-vb-slate w-9 !px-0" title="Print"><i class="fas fa-print"></i></button>
+                <button type="button" onclick="resetForm()" class="btn-uniform btn-vb-rose"><i class="fas fa-plus mr-1.5"></i> New</button>
             </div>
             <div class="flex flex-col md:flex-row gap-2 w-full items-center">
                 <div id="syncStatus" class="text-[10px] font-bold text-gray-400 mr-2 whitespace-nowrap"><i class="fas fa-circle-notch fa-spin mr-1"></i> Connecting...</div>
@@ -366,23 +696,35 @@
                         <input type="text" id="filterInput" autocomplete="off" 
                                class="border border-gray-400 rounded px-2 py-1 text-xs w-full text-black font-bold h-8" 
                                placeholder="Type Customer Name..." 
-                               onkeyup="filterDropdown(this.value); suggestFilter(this.value)">
+                               onkeyup="filterDropdown(this.value); suggestFilter(this.value)"
+                               onkeydown="if(event.key==='Enter') handleFilterEnter()">
                         <!-- Filter Suggestion Box -->
                         <div id="filterSuggestionBox" class="hidden absolute z-50 w-full bg-white border border-gray-400 shadow-xl max-h-60 overflow-y-auto mt-1 rounded-b text-left"></div>
                     </div>
 
                     <!-- Dropdown -->
-                    <select id="cloudHistory" class="border border-gray-400 rounded px-2 py-1 text-xs flex-1 w-0 min-w-0 max-w-full text-blue-900 font-bold bg-blue-50 h-8">
+                    <select id="cloudHistory" onchange="if(currentUserRole==='viewer') loadFromDropdown(this.value)" class="border border-gray-400 rounded px-2 py-1 text-xs flex-1 w-0 min-w-0 max-w-full text-blue-900 font-bold bg-blue-50 h-8">
                         <option value="">-- Select Customer (A-Z) --</option>
                     </select>
 
                     <!-- Show Button -->
-                    <button onclick="loadFromDropdown(document.getElementById('cloudHistory').value)" class="btn-uniform bg-indigo-800 hover:bg-indigo-900 text-white w-16 shadow-md border border-indigo-900">SHOW</button>
+                    <button onclick="loadFromDropdown(document.getElementById('cloudHistory').value)" class="btn-uniform btn-vb-gold w-16">SHOW</button>
 
                     <!-- Sync Button -->
-                    <button onclick="startSync()" class="btn-uniform bg-green-400 hover:bg-gray-700 text-white w-20 !px-0"><i class="fas fa-sync-alt"></i> Refresh</button>
+                    <button onclick="startSync()" class="btn-uniform btn-vb-sky w-20 !px-0"><i class="fas fa-sync-alt mr-1"></i> Refresh</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- VIEWER REPORT CONTAINER (Screenshot 2 Corporate Format) -->
+    <div id="viewerReportArea" class="max-w-[1300px] mx-auto bg-slate-100 p-6 shadow-2xl border border-gray-300 rounded mb-8 text-black" style="display: none;">
+        <div id="viewerEmptyState" class="text-center py-16 text-gray-400 font-bold">
+            <i class="fas fa-search text-4xl mb-3 text-gray-300"></i>
+            <p class="text-base text-gray-600">Please select a customer from the dropdown above and click <span class="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-black border border-amber-300">SHOW</span> to view the Tariff Sheet.</p>
+        </div>
+        <div id="viewerContent"></div>
+    </div>
         </div>
     </div>
 
@@ -391,16 +733,19 @@
         <input type="hidden" id="recordIdStore" value="">
         <input type="hidden" id="finalDocLink"> <!-- Stores the Cloudinary URL -->
 
-        <div class="border-b-4 border-blue-900 pb-2 mb-4 flex justify-between items-start">
-            <div><h2 class="text-3xl font-extrabold text-blue-900 uppercase tracking-wide">Import Tariff Sheet</h2><p class="text-gray-600 text-sm font-bold uppercase">(Discounted THC & Free days)</p><p class="text-blue-800 text-lg font-bold uppercase tracking-wide mt-1">Hind Terminals Pvt Ltd</p></div>
-            <div class="text-right">
-                <div class="flex items-center justify-end mb-1"><span class="text-xs font-bold text-gray-800 mr-2 uppercase">Ref No:</span><input type="text" id="tariffNo" readonly class="text-right font-mono font-bold text-blue-900 border-none w-32 bg-transparent"></div>
-                <div class="flex items-center justify-end"><span class="text-xs font-bold text-gray-800 mr-2 uppercase">Date:</span><input type="date" id="dateToday" readonly class="text-right text-xs bg-transparent border-none w-32 font-bold"></div>
+        <div class="border-b-2 border-[#0b3866] pb-3 mb-4 flex justify-between items-center">
+            <div>
+                <h2 class="text-2xl font-black text-[#0b3866] uppercase tracking-wide leading-tight">Import Tariff Sheet</h2>
+                <p class="text-gray-600 text-xs font-extrabold uppercase">Hind Terminals Pvt Ltd &bull; <span class="text-blue-800">Discounted THC & Free days</span></p>
+            </div>
+            <div class="bg-white border-2 border-[#7092b7] px-4 py-1.5 rounded-sm shadow-sm flex items-center gap-4 text-xs font-extrabold">
+                <div><span class="text-gray-500 uppercase mr-1.5">Ref No:</span><input type="text" id="tariffNo" readonly class="font-mono font-bold text-[#0b3866] border-none w-28 bg-transparent text-right outline-none"></div>
+                <div class="border-l border-gray-300 pl-4"><span class="text-gray-500 uppercase mr-1.5">Date:</span><input type="date" id="dateToday" readonly class="text-xs bg-transparent border-none w-28 font-bold text-gray-800 text-right outline-none"></div>
             </div>
         </div>
 
-        <div class="grid grid-cols-6 gap-3 mb-4 bg-blue-200 p-4 rounded border border-blue-900 shadow-sm">
-    <div class="col-span-1"><label class="block text-[10px] font-bold text-purple-700 uppercase">Tariff Mode <span class="text-red-600">*</span></label><select id="tariffMode" onchange="toggleTariffTables()" class="input-field h-8 bg-purple-50 border-purple-300 text-purple-900"><option value="">-- Select Mode --</option><option value="Discounted">Discounted Tariff</option><option value="FreeDays">Free Days Only</option></select></div>
+        <div class="grid grid-cols-6 gap-3 mb-4 master-panel p-4 shadow-sm">
+    <div class="col-span-1"><label class="block text-[10px] font-bold text-purple-700 uppercase">Tariff Mode <span class="text-red-600">*</span></label><select id="tariffMode" onchange="toggleTariffTables()" class="input-field h-8 bg-purple-50 border-purple-300 text-purple-900"><option value="">-- Select Mode --</option><option value="Discounted">Discounted Tariff</option><option value="FreeDays">Free Days Only</option><option value="Mass Discount">Mass Discount</option></select></div>
     <div class="col-span-1"><label class="block text-[10px] font-bold text-blue-700 uppercase">Destuffing Type</label><select id="destuffType" onchange="handleDestuffChange()" class="input-field h-8 bg-blue-50 border-blue-300 text-blue-900"><option value="">-- Select --</option><option value="Both">Both (Factory & ICD)</option><option value="Factory">Factory Destuffing</option><option value="ICD">ICD Destuffing</option></select></div>
     <div class="col-span-2 relative">
         <label class="block text-[10px] font-bold text-gray-600 uppercase">Customer Name <span class="text-red-600">*</span></label>
@@ -436,10 +781,13 @@
     
     <!-- Approval Doc -->
     <div class="col-span-1">
-        <label class="block text-[10px] font-bold text-blue-800 uppercase">Approval Doc <span class="text-red-600">*</span></label>
-        <div class="input-field h-8 flex items-center justify-center gap-2 bg-white border-blue-300">
-            <a id="btnViewApproval" href="#" target="_blank" class="hidden flex items-center animate-heartbeat"><i class="fas fa-eye mr-1"></i> VIEW</a>
-            <span id="noApprovalText" class="text-gray-400 text-[10px] font-bold uppercase">Pending</span>
+        <label class="block text-[10px] font-bold text-blue-800 uppercase">Approval Doc</label>
+        <div class="input-field h-8 flex items-center justify-between px-2 bg-white border-blue-300">
+            <div class="flex items-center gap-1 overflow-hidden">
+                <a id="btnViewApproval" href="#" target="_blank" class="hidden flex items-center animate-heartbeat"><i class="fas fa-eye mr-1"></i> VIEW</a>
+                <span id="noApprovalText" class="text-gray-400 text-[10px] font-bold uppercase">Pending</span>
+            </div>
+            <button type="button" onclick="openUploadModal()" class="text-blue-600 hover:text-blue-800 text-[11px] font-bold ml-1" title="Upload Document"><i class="fas fa-upload"></i></button>
         </div>
     </div>
 
@@ -448,8 +796,8 @@
         <label class="block text-[10px] font-bold text-blue-900 uppercase mb-1">Customer List (Add Multiple)</label>
         <div class="flex gap-1 mb-1.5">
             <input type="text" id="customerInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomerToList();}" class="input-field h-7 bg-white uppercase border-blue-300 font-bold text-blue-900 flex-1 text-[11px] px-2 rounded" placeholder="TYPE CUSTOMER NAME">
-            <button type="button" onclick="addCustomerToList()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all shadow-sm"><i class="fas fa-plus"></i> ADD</button>
-            <button type="button" onclick="openCustomerListModal()" class="bg-purple-700 hover:bg-purple-800 text-white px-2.5 py-1 rounded text-xs font-bold flex items-center gap-1 transition-all shadow-sm"><i class="fas fa-list-ol"></i> Show All</button>
+            <button type="button" onclick="addCustomerToList()" class="btn-uniform btn-vb-sky text-[10px]"><i class="fas fa-plus mr-1"></i> ADD</button>
+            <button type="button" onclick="openCustomerListModal()" class="btn-uniform btn-vb-purple text-[10px]"><i class="fas fa-list-ol mr-1"></i> Show All</button>
         </div>
         <div class="relative">
             <textarea id="customerListBox" readonly class="w-full h-14 bg-white border border-blue-300 rounded p-1.5 text-[10px] font-bold text-blue-900 uppercase resize-none overflow-y-auto shadow-inner leading-relaxed" placeholder="Added customers will appear here separated by comma..."></textarea>
@@ -464,9 +812,14 @@
     <div id="prominentFreeDaysContent" class="text-green-700 font-bold text-sm space-y-2"></div>
 </div> 
         <!-- NEW ADD TABLE BUTTON -->
-        <div class="flex justify-between items-center mb-4 no-print">
-            <h3 class="text-sm font-bold text-gray-500 uppercase">Tariff Tables</h3>
-            <button onclick="askAddTable()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded shadow flex items-center gap-2 transition-all">
+        <div class="flex justify-between items-center mb-3 no-print">
+            <div class="flex items-center gap-2">
+                <div class="w-1.5 h-5 bg-gradient-to-b from-blue-600 to-indigo-700 rounded-full"></div>
+                <h3 class="text-xs font-black text-slate-800 tracking-wider uppercase flex items-center gap-2">
+                    <i class="fas fa-layer-group text-blue-600"></i> Tariff Tables
+                </h3>
+            </div>
+            <button onclick="askAddTable()" class="bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-xs font-extrabold px-3.5 py-1.5 rounded shadow flex items-center gap-2 transition-all cursor-pointer">
                 <i class="fas fa-plus-circle"></i> ADD NEW TABLE
             </button>
         </div>
@@ -476,77 +829,165 @@
 
         <div id="tariffsContainer">
             <!-- UPDATED FACTORY SECTION -->
-            <div id="factorySection" class="mb-6" style="display:none;">
-                <div id="factoryHeader" class="bg-blue-900 text-white text-xs font-bold px-3 py-1.5 uppercase mb-0 rounded-t flex justify-between items-center shadow transition-colors">
+            <div id="factorySection" class="mb-6 shadow-md rounded-b" style="display:none;">
+                <div id="factoryHeader" class="bg-gradient-factory text-white text-xs font-bold px-3 py-2 uppercase mb-0 rounded-t flex justify-between items-center shadow transition-all">
                     <!-- Left Side: Title & Status Dropdown -->
-                    <div class="flex items-center">
-                        <i class="fas fa-industry mr-2"></i>1. Factory Destuffing Tariff 
-                        <select id="factoryStatusSelect" onchange="updateTableStatus('factory')" class="ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-green-200 text-green-900 border-green-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-industry text-blue-300 text-sm"></i>
+                        <span class="font-black text-white text-xs tracking-wide">1. FACTORY DESTUFFING TARIFF</span>
+                        <select id="factoryStatusSelect" onchange="updateTableStatus('factory')" class="ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-sm">
                             <option value="Active">Active</option>
                             <option value="Expired">Expired</option>
                         </select>
                     </div>
 
                     <!-- Right Side: Dates & Badge -->
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                         <!-- Date Inputs -->
-                        <div class="flex items-center bg-blue-800 px-2 py-0.5 rounded border border-blue-700">
-                            <label class="text-[9px] text-blue-300 mr-1">START:</label>
-                            <input type="date" id="factoryStartDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <label class="text-[9px] font-bold text-blue-200 mr-1.5 uppercase">START:</label>
+                            <input type="date" id="factoryStartDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0 cursor-pointer">
                         </div>
-                        <div class="flex items-center bg-blue-800 px-2 py-0.5 rounded border border-blue-700">
-                            <label class="text-[9px] text-blue-300 mr-1">END:</label>
-                            <input type="date" id="factoryEndDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <label class="text-[9px] font-bold text-blue-200 mr-1.5 uppercase">END:</label>
+                            <input type="date" id="factoryEndDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0 cursor-pointer">
                         </div>
                         
                         <!-- Badge -->
-                        <span class="text-[10px] text-yellow-300 bg-blue-800 px-2 py-0.5 rounded border border-blue-700 hidden md:inline-block">Details Head Wise</span>
+                        <span class="text-[10px] font-extrabold uppercase bg-gradient-to-r from-amber-400 to-amber-500 text-amber-950 px-2.5 py-1 rounded shadow border border-amber-300 hidden md:inline-block tracking-wide">Details Head Wise</span>
                     </div>
                 </div>
-                <table class="tariff-table border-2 border-blue-900" id="tableFactory"><thead><tr><th class="bg-gray-700 text-white w-[10%]" rowspan="2">Weight Slab</th><th class="bg-header-public" colspan="8">PUBLIC TARIFF (INR)<br><span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 (Effective 8th June 2026)</span></th><th class="bg-header-discount" colspan="8">DISCOUNTED TARIFF (INR)</th><th class="bg-black text-white w-[8%]" rowspan="2">Total Billing<br><span class="text-[9px] font-normal">(Public - Disc)</span></th></tr><tr class="text-[9px]"><th class="bg-blue-800 text-white w-[5.8%]">Terminal Handing</th> <th class="bg-blue-800 text-white w-[5.8%]">Infra.</th> <th class="bg-blue-800 text-white w-[5.8%]">Weighment</th> <th class="bg-blue-800 text-white w-[5.8%]">Energy Surcharge</th> <th class="bg-blue-800 text-white w-[5.8%]">EIC AND Congesion</th> <th class="bg-blue-800 text-white w-[5.8%]">Port SSR</th> <th class="bg-blue-800 text-white w-[5.8%]">Mass Surcharge</th> <th class="bg-blue-900 border-l border-white text-white w-[5.8%]">Total</th><th class="bg-green-700 text-white w-[5.8%]">Terminal Handing</th> <th class="bg-green-700 text-white w-[5.8%]">Infra.</th> <th class="bg-green-700 text-white w-[5.8%]">Weighment</th> <th class="bg-green-700 text-white w-[5.8%]">Energy Surcharge</th> <th class="bg-green-700 text-white w-[5.8%]">EIC AND Congesion</th> <th class="bg-green-700 text-white w-[5.8%]">Port SSR</th> <th class="bg-green-700 text-white w-[5.8%]">Mass Waiver</th> <th class="bg-green-900 border-l border-white text-white w-[5.8%]">Total Disc</th></tr></thead><tbody></tbody></table>
+                <table class="tariff-table border-2 border-[#1e3a8a]" id="tableFactory">
+                    <thead>
+                        <tr>
+                            <th class="bg-header-weight text-white w-[10%]" rowspan="2">Weight Slab</th>
+                            <th class="bg-header-public" colspan="8">
+                                PUBLIC TARIFF (INR)
+                                <span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 - Effective 8th June 2026)</span>
+                            </th>
+                            <th class="bg-header-discount" colspan="8">DISCOUNTED TARIFF (INR)</th>
+                            <th class="bg-header-total text-white w-[8%]" rowspan="2">
+                                Total Billing
+                                <span class="total-billing-note">(Public - Disc)</span>
+                            </th>
+                        </tr>
+                        <tr class="text-[9px]">
+                            <th class="bg-blue-800 text-white w-[5.8%]">Terminal Handing</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">Infra.</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">Weighment</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">Energy Surcharge</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">EIC AND Congesion</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">Port SSR</th>
+                            <th class="bg-blue-800 text-white w-[5.8%]">Mass Surcharge</th>
+                            <th class="bg-blue-950 border-l border-white/50 text-white w-[5.8%] font-bold">Total</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">Terminal Handing</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">Infra.</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">Weighment</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">Energy Surcharge</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">EIC AND Congesion</th>
+                            <th class="bg-emerald-700 text-white w-[5.8%]">Port SSR</th>
+                            <th class="bg-emerald-800 text-yellow-300 w-[5.8%] align-middle px-1 py-1 font-bold">
+                                <label class="flex items-center justify-center gap-1 cursor-pointer m-0 select-none" title="Tick to apply Mass Waiver (1000/2000)">
+                                    <input type="checkbox" id="factoryMassWaiverTick" onchange="handleMassWaiverTick('tableFactory', this.checked)" class="no-print cursor-pointer accent-amber-400 w-3.5 h-3.5 rounded">
+                                    <span class="leading-tight text-white font-bold">Mass Waiver</span>
+                                </label>
+                            </th>
+                            <th class="bg-emerald-950 border-l border-white/50 text-white w-[5.8%] font-bold">Total Disc</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
             </div>
             
             <!-- UPDATED ICD SECTION -->
-            <div id="icdSection" class="mb-6" style="display:none;">
-                <div id="icdHeader" class="bg-purple-900 text-white text-xs font-bold px-3 py-1.5 uppercase mb-0 rounded-t shadow flex justify-between items-center transition-colors">
+            <div id="icdSection" class="mb-6 shadow-md rounded-b" style="display:none;">
+                <div id="icdHeader" class="bg-gradient-icd text-white text-xs font-bold px-3 py-2 uppercase mb-0 rounded-t shadow flex justify-between items-center transition-all">
                     <!-- Left Side: Title & Status Dropdown -->
-                    <div class="flex items-center">
-                        <i class="fas fa-warehouse mr-2"></i>2. ICD Destuffing Weight Slab
-                        <select id="icdStatusSelect" onchange="updateTableStatus('icd')" class="ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-green-200 text-green-900 border-green-600">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-warehouse text-purple-300 text-sm"></i>
+                        <span class="font-black text-white text-xs tracking-wide">2. ICD DESTUFFING WEIGHT SLAB</span>
+                        <select id="icdStatusSelect" onchange="updateTableStatus('icd')" class="ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-sm">
                             <option value="Active">Active</option>
                             <option value="Expired">Expired</option>
                         </select>
                     </div>
 
                     <!-- Right Side: Dates -->
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                         <!-- Date Inputs -->
-                        <div class="flex items-center bg-purple-800 px-2 py-0.5 rounded border border-purple-700">
-                            <label class="text-[9px] text-purple-300 mr-1">START:</label>
-                            <input type="date" id="icdStartDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <label class="text-[9px] font-bold text-purple-200 mr-1.5 uppercase">START:</label>
+                            <input type="date" id="icdStartDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0 cursor-pointer">
                         </div>
-                        <div class="flex items-center bg-purple-800 px-2 py-0.5 rounded border border-purple-700">
-                            <label class="text-[9px] text-purple-300 mr-1">END:</label>
-                            <input type="date" id="icdEndDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <label class="text-[9px] font-bold text-purple-200 mr-1.5 uppercase">END:</label>
+                            <input type="date" id="icdEndDate" class="bg-transparent text-white text-[10px] font-bold border-none outline-none w-20 uppercase p-0 cursor-pointer">
                         </div>
                     </div>
                 </div>
-                <table class="tariff-table border-2 border-purple-900" id="tableICD"><thead><tr><th class="bg-gray-700 text-white w-[10%]" rowspan="2">Weight Slab</th><th class="bg-header-public" colspan="9">PUBLIC TARIFF (INR)<br><span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 (Effective 8th June 2026)</span></th><th class="bg-header-discount" colspan="9">DISCOUNTED TARIFF (INR)</th><th class="bg-black text-white w-[8%]" rowspan="2">Total Billing<br><span class="text-[9px] font-normal">(Public - Disc)</span></th></tr><tr class="text-[9px]"><th class="bg-purple-800 text-white w-[5.1%]">Destuff</th> <th class="bg-purple-800 text-white w-[5.1%]">THC</th> <th class="bg-purple-800 text-white w-[5.1%]">Infra</th> <th class="bg-purple-800 text-white w-[5.1%]">Weight</th> <th class="bg-purple-800 text-white w-[5.1%]">Energy</th> <th class="bg-purple-800 text-white w-[5.1%]">EIC/Cong</th> <th class="bg-purple-800 text-white w-[5.1%]">Port SSR</th> <th class="bg-purple-800 text-white w-[5.1%]">Mass Surcharge</th> <th class="bg-purple-900 border-l border-white text-white w-[5.1%]">Total</th><th class="bg-green-700 text-white w-[5.1%]">Destuff</th> <th class="bg-green-700 text-white w-[5.1%]">THC</th> <th class="bg-green-700 text-white w-[5.1%]">Infra</th> <th class="bg-green-700 text-white w-[5.1%]">Weight</th> <th class="bg-green-700 text-white w-[5.1%]">Energy</th> <th class="bg-green-700 text-white w-[5.1%]">EIC/Cong</th> <th class="bg-green-700 text-white w-[5.1%]">Port SSR</th> <th class="bg-green-700 text-white w-[5.1%]">Mass Waiver</th> <th class="bg-green-900 border-l border-white text-white w-[5.1%]">Total Disc</th></tr></thead><tbody></tbody></table><div class="mt-0 bg-green-50 border-x-2 border-b-2 border-green-600 p-2 text-center"><p class="text-xs font-extrabold text-green-900" id="freeDaysDisplay">DISCOUNTED: ARRIVAL + 03 DAYS FREE TIME ONLY</p></div>
+                <table class="tariff-table border-2 border-[#581c87]" id="tableICD">
+                    <thead>
+                        <tr>
+                            <th class="bg-header-weight text-white w-[10%]" rowspan="2">Weight Slab</th>
+                            <th class="bg-header-public" colspan="9">
+                                PUBLIC TARIFF (INR)
+                                <span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 - Effective 8th June 2026)</span>
+                            </th>
+                            <th class="bg-header-discount" colspan="9">DISCOUNTED TARIFF (INR)</th>
+                            <th class="bg-header-total text-white w-[8%]" rowspan="2">
+                                Total Billing
+                                <span class="total-billing-note">(Public - Disc)</span>
+                            </th>
+                        </tr>
+                        <tr class="text-[9px]">
+                            <th class="bg-purple-800 text-white w-[5.1%]">Destuff</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">THC</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">Infra</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">Weight</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">Energy</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">EIC/Cong</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">Port SSR</th>
+                            <th class="bg-purple-800 text-white w-[5.1%]">Mass Surcharge</th>
+                            <th class="bg-purple-950 border-l border-white/50 text-white w-[5.1%] font-bold">Total</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">Destuff</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">THC</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">Infra</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">Weight</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">Energy</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">EIC/Cong</th>
+                            <th class="bg-emerald-700 text-white w-[5.1%]">Port SSR</th>
+                            <th class="bg-emerald-800 text-yellow-300 w-[5.1%] align-middle px-1 py-1 font-bold">
+                                <label class="flex items-center justify-center gap-1 cursor-pointer m-0 select-none" title="Tick to apply Mass Waiver (1000/2000)">
+                                    <input type="checkbox" id="icdMassWaiverTick" onchange="handleMassWaiverTick('tableICD', this.checked)" class="no-print cursor-pointer accent-amber-400 w-3.5 h-3.5 rounded">
+                                    <span class="leading-tight text-white font-bold">Mass Waiver</span>
+                                </label>
+                            </th>
+                            <th class="bg-emerald-950 border-l border-white/50 text-white w-[5.1%] font-bold">Total Disc</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+                <div class="mt-0 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border-x-2 border-b-2 border-[#581c87] p-2.5 text-center rounded-b shadow-sm">
+                    <p class="text-xs font-black text-emerald-800 tracking-wider flex items-center justify-center gap-2 uppercase">
+                        <i class="fas fa-calendar-check text-emerald-600 text-sm"></i>
+                        <span id="freeDaysDisplay">DISCOUNTED: ARRIVAL + 03 DAYS FREE TIME ONLY</span>
+                    </p>
+                </div>
             </div>
         </div>
 
         <div class="mb-4 pt-4">
             <div class="flex justify-between items-end mb-1">
-                <div class="bg-yellow-600 text-white px-3 py-1.5 rounded-t font-bold text-xs uppercase"><i class="fas fa-truck mr-2"></i> 3. Transport Tariff</div>
-                <div class="mb-1 flex items-center gap-2"><label class="text-[10px] font-bold text-gray-700 uppercase">Claimed By:</label><input type="text" id="transportClaimedBy" class="border border-gray-400 rounded px-2 py-0.5 text-xs font-bold w-80 bg-white uppercase" value="TRANSPORTER"><button onclick="addTransportRow()" class="bg-white text-yellow-700 hover:bg-gray-100 text-[10px] font-bold px-2 py-0.5 rounded no-print shadow uppercase border border-yellow-600 no-pdf">Add Location</button></div>
+                <div class="section-transport-header text-white px-3 py-1.5 font-bold text-xs uppercase"><i class="fas fa-truck mr-2"></i> 3. Transport Tariff</div>
+                <div class="mb-1 flex items-center gap-2"><label class="text-[10px] font-bold text-gray-700 uppercase">Claimed By:</label><input type="text" id="transportClaimedBy" class="border border-gray-400 rounded px-2 py-0.5 text-xs font-bold w-80 bg-white uppercase" value="TRANSPORTER"><button onclick="addTransportRow()" class="btn-uniform btn-vb-gold text-[10px] no-print no-pdf"><i class="fas fa-plus mr-1"></i> Add Location</button></div>
             </div>
             <table class="tariff-table border-2 border-yellow-600" id="tableTransport"><thead><tr class="bg-yellow-700 text-white"><th class="w-32">Transporter <span class="text-red-200">*</span></th> <th class="w-32">Origin</th> <th class="w-32">Destination</th> <th class="w-32">Return Empty</th> <th class="w-20">Discount (₹)</th> <th class="w-64">Remarks</th> <th class="bg-white border-none w-6 no-print"></th></tr></thead><tbody id="tbodyTransport"></tbody></table>
         </div>
 
         <div class="mb-4 pt-2">
             <div class="flex justify-between items-end mb-1">
-                <div class="bg-teal-700 text-white px-3 py-1.5 rounded-t font-bold text-xs uppercase"><i class="fas fa-gift mr-2"></i> 4. Incentive Details</div>
-                <div class="mb-1 flex items-center gap-2"><label class="text-[10px] font-bold text-gray-700 uppercase">Claimed By:</label><input type="text" id="incentiveClaimedBy" class="border border-gray-400 rounded px-2 py-0.5 text-xs font-bold w-80 bg-white uppercase" value="CHA"><button onclick="addIncentiveRow()" class="bg-white text-teal-800 hover:bg-gray-100 text-[10px] font-bold px-2 py-0.5 rounded no-print shadow uppercase border border-teal-700 no-pdf">Add Row</button></div>
+                <div class="section-incentive-header text-white px-3 py-1.5 font-bold text-xs uppercase"><i class="fas fa-gift mr-2"></i> 4. Incentive Details</div>
+                <div class="mb-1 flex items-center gap-2"><label class="text-[10px] font-bold text-gray-700 uppercase">Claimed By:</label><input type="text" id="incentiveClaimedBy" class="border border-gray-400 rounded px-2 py-0.5 text-xs font-bold w-80 bg-white uppercase" value="CHA"><button onclick="addIncentiveRow()" class="btn-uniform btn-vb-teal text-[10px] no-print no-pdf"><i class="fas fa-plus mr-1"></i> Add Row</button></div>
             </div>
             <table class="tariff-table border-2 border-teal-700"><thead><tr class="bg-teal-800 text-white"><th class="w-48">Line (MSC / NON MSC)</th> <th>Discount 20"</th> <th>Discount 40"</th> <th class="w-64">Remarks</th> <th class="bg-white border-none w-6 no-print"></th></tr></thead><tbody id="tbodyIncentive"></tbody></table>
         </div>
@@ -592,73 +1033,47 @@
         let currentReportData = []; 
         let uploadedFileType = ""; 
         let bulkSelectionMode = 'custom';
+        let currentUserRole = null; // 'admin' (4209211) or 'viewer' (16111980)
 
         function checkAccess() {
-            if (document.getElementById('accessPass').value === "16111980") {
+            const pass = (document.getElementById('accessPass').value || '').trim();
+            if (pass === "4209211") {
+                currentUserRole = 'admin';
                 document.getElementById('accessOverlay').style.display = "none";
                 document.getElementById('mainBody').classList.remove('overflow-hidden');
+                const adminRow = document.getElementById('adminActionRow');
+                if (adminRow) adminRow.style.display = "flex";
+                const printArea = document.getElementById('printArea');
+                if (printArea) {
+                    printArea.style.display = "block";
+                    printArea.classList.remove('opacity-0');
+                }
+                const viewerArea = document.getElementById('viewerReportArea');
+                if (viewerArea) viewerArea.style.display = "none";
                 document.getElementById('topControls').classList.remove('opacity-0');
-                document.getElementById('printArea').classList.remove('opacity-0');
                 initApp();
-            } else { alert("Wrong Password"); }
-        }
-
-        function initApp() {
-            document.getElementById('dateToday').valueAsDate = new Date();
-            document.getElementById('tariffNo').value = `TS-${new Date().getFullYear()}${Math.floor(1000+Math.random()*9000)}`;
-            renderTable('tableFactory', factoryData, FACTORY_DISC_COLS);
-            renderTable('tableICD', icdData, ICD_DISC_COLS);
-            addTransportRow();
-            addIncentiveRow();
-            startSync();
-            toggleTariffTables();
-            updateTableStatus('factory');
-            updateTableStatus('icd');
-        }
-
-        function updateTableStatus(type) {
-            const statusSelect = document.getElementById(type + 'StatusSelect');
-            const header = document.getElementById(type + 'Header');
-            if(!statusSelect || !header) return;
-            
-            const val = statusSelect.value;
-            let isExpired = (val === 'Expired');
-
-            // Update UI Colors & Header Background
-            if (isExpired) {
-                statusSelect.className = "ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-red-200 text-red-900 border-red-600";
-                // Force Header to RED
-                header.classList.remove('bg-blue-900', 'bg-purple-900');
-                header.classList.add('bg-red-900-imp'); 
-            } else {
-                statusSelect.className = "ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-green-200 text-green-900 border-green-600";
-                // Revert Header to original color
-                header.classList.remove('bg-red-900-imp');
-                if (type === 'factory') header.classList.add('bg-blue-900');
-                if (type === 'icd') header.classList.add('bg-purple-900');
+            } else if (pass === "16111980") {
+                currentUserRole = 'viewer';
+                document.getElementById('accessOverlay').style.display = "none";
+                document.getElementById('mainBody').classList.remove('overflow-hidden');
+                const adminRow = document.getElementById('adminActionRow');
+                if (adminRow) adminRow.style.display = "none";
+                const printArea = document.getElementById('printArea');
+                if (printArea) {
+                    printArea.style.display = "none";
+                    printArea.classList.add('opacity-0');
+                }
+                const viewerArea = document.getElementById('viewerReportArea');
+                if (viewerArea) viewerArea.style.display = "block";
+                document.getElementById('topControls').classList.remove('opacity-0');
+                initApp();
+            } else { 
+                alert("Wrong Password"); 
             }
         }
 
-        function updateDynamicTableStatus(uid) {
-            const statusSelect = document.getElementById(`dynStatus_${uid}`);
-            const header = document.getElementById(`dynHeader_${uid}`);
-            if(!statusSelect || !header) return;
-
-            const val = statusSelect.value;
-            let isExpired = (val === 'Expired');
-
-            if (isExpired) {
-                statusSelect.className = "ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-red-200 text-red-900 border-red-600 dyn-status-select";
-                header.classList.remove('bg-gray-200');
-                header.classList.add('bg-red-200');
-            } else {
-                statusSelect.className = "ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-green-200 text-green-900 border-green-600 dyn-status-select";
-                header.classList.remove('bg-red-200');
-                header.classList.add('bg-gray-200');
-            }
-        }
-
-        // --- CORE FUNCTIONS ---
+        
+        // ==================== RESTORED CORE FUNCTIONS ====================
         function sendEmail() {
             const cust = document.getElementById('customerName').value;
             const mode = document.getElementById('tariffMode').value;
@@ -708,7 +1123,7 @@
                             rowParts.push(`${colLabels[k]}: ${val}`);
                         }
                     }
-                    const totalD = parseFloat(document.getElementById(`tableFactory_${i}_dtotal`).innerText || "0");
+                    const totalD = parseFloat(document.getElementById(`tableFactory_${i}_d7`).value || "0");
                     rowParts.push(`Total Disc: ${totalD}`);
                     
                     let billingVal = "-";
@@ -744,7 +1159,7 @@
                             rowParts.push(`${icdColLabels[k]}: ${val}`);
                         }
                     }
-                    const totalD = parseFloat(document.getElementById(`tableICD_${i}_dtotal`).innerText || "0");
+                    const totalD = parseFloat(document.getElementById(`tableICD_${i}_d8`).value || "0");
                     rowParts.push(`Total Disc: ${totalD}`);
                     
                     let billingVal = "-";
@@ -839,7 +1254,6 @@
                 btnDelete.classList.remove('hidden');
                 btnSave.disabled = true;
                 btnSave.classList.add('opacity-50', 'cursor-not-allowed');
-                btnSave.classList.remove('animate-pulse');
             } else {
                 container.classList.remove('view-mode');
                 badge.classList.add('hidden');
@@ -851,15 +1265,12 @@
                 btnSave.classList.add('animate-pulse');
             }
         }
+
         function enableEdit() {
-            if (prompt("Enter Password to Edit:") !== "Honey@143143") return alert("Wrong Password!");
-            if(confirm("Enable Editing? This will UPDATE the current record on Save.")) {
-                toggleReadOnly(false);
-            }
+            toggleReadOnly(false);
         }
 
         function preSaveCheck() {
-            // Validations First
             const cust = document.getElementById('customerName').value.trim();
             const mode = document.getElementById('tariffMode').value;
             const sales = document.getElementById('salesPerson').value;
@@ -874,11 +1285,9 @@
             if(!dTo) return alert("Error: End Date is Required");
             if(!free) return alert("Error: Free Days are Required");
 
-            // Open Upload Modal
-            openUploadModal();
+            initiateSave();
         }
 
-        // --- UPLOAD LOGIC ---
         function openUploadModal() {
             const modal = document.getElementById("uploadModal");
             const cName = document.getElementById('customerName').value;
@@ -950,84 +1359,89 @@
         }
 
         async function executeFinalSave() {
-            const docLink = document.getElementById("finalDocLink").value;
-            if(!docLink) {
-                alert("Error: Approval Document is Mandatory! Please upload.");
-                return;
-            }
             closeUploadModal();
             initiateSave();
         }
 
         async function initiateSave() {
             calculateMonths(true); 
-            // Removed: document.getElementById('dateToday').valueAsDate = new Date();
-            // This prevents overwriting the date on edit
 
             const cust = document.getElementById('customerName').value.trim();
             const mode = document.getElementById('tariffMode').value;
-            // No need to re-validate basic fields here as preSaveCheck did it
 
             let entryId = loadedRecordId || document.getElementById('recordIdStore').value;
             if (!entryId) {
-                entryId = Date.now().toString(); // Create New ID
+                entryId = Date.now().toString();
             }
 
             document.getElementById('loadingOverlay').style.display = 'flex';
             document.getElementById('loadingText').innerText = loadedRecordId ? "Updating Record..." : "Saving Tariff Sheet...";
             document.getElementById('btnSave').disabled = true;
-
+            
             const progressBar = document.getElementById('progressBar');
-            let progress = 0;
-            const interval = setInterval(() => { progress += 10; if(progress > 90) progress = 90; progressBar.style.width = progress + '%'; }, 200);
+            progressBar.style.width = '20%';
+            let p = 20;
+            const interval = setInterval(() => {
+                if(p < 90) { p += 10; progressBar.style.width = p + '%'; }
+            }, 200);
 
             try {
                 const factoryValues = [];
-                for(let i=0; i<factoryData.length; i++) {
-                    const vals = [];
-                    for(let k=0; k<FACTORY_DISC_COLS; k++) vals.push(document.getElementById(`tableFactory_${i}_d${k}`).value || "");
-                    factoryValues.push(vals);
+                for(let i=0; i<4; i++) {
+                    const rowVals = [];
+                    for(let j=0; j<FACTORY_DISC_COLS; j++) {
+                        const val = document.getElementById(`tableFactory_${i}_d${j}`).value;
+                        rowVals.push(val);
+                    }
+                    factoryValues.push(rowVals);
                 }
-                factoryValues.push({ 
-                    meta: 'DATES', 
-                    s: document.getElementById('factoryStartDate').value, 
+                factoryValues.push({
+                    meta: 'DATES',
+                    s: document.getElementById('factoryStartDate').value,
                     e: document.getElementById('factoryEndDate').value,
                     status: document.getElementById('factoryStatusSelect').value
                 });
 
                 const icdValues = [];
-                for(let i=0; i<icdData.length; i++) {
-                    const vals = [];
-                    for(let k=0; k<ICD_DISC_COLS; k++) vals.push(document.getElementById(`tableICD_${i}_d${k}`).value || "");
-                    icdValues.push(vals);
+                for(let i=0; i<4; i++) {
+                    const rowVals = [];
+                    for(let j=0; j<ICD_DISC_COLS; j++) {
+                        const val = document.getElementById(`tableICD_${i}_d${j}`).value;
+                        rowVals.push(val);
+                    }
+                    icdValues.push(rowVals);
                 }
-                icdValues.push({ 
-                    meta: 'DATES', 
-                    s: document.getElementById('icdStartDate').value, 
+                icdValues.push({
+                    meta: 'DATES',
+                    s: document.getElementById('icdStartDate').value,
                     e: document.getElementById('icdEndDate').value,
                     status: document.getElementById('icdStatusSelect').value
                 });
-                
+
                 const transValues = [];
                 document.querySelectorAll('#tbodyTransport tr').forEach(tr => {
-                    const uid = tr.querySelector('select').id.split('_trans')[0];
-                    transValues.push({
-                        t: document.getElementById(`${uid}_trans`).value,
-                        d: document.getElementById(`${uid}_dest`).value,
-                        b: document.getElementById(`${uid}_base`).value,
-                        v: document.getElementById(`${uid}_disc`).value
-                    });
+                    const selectEl = tr.querySelector('select');
+                    if(selectEl) {
+                        const uid = selectEl.id.split('_trans')[0];
+                        transValues.push({
+                            t: document.getElementById(`${uid}_trans`).value,
+                            d: document.getElementById(`${uid}_dest`).value,
+                            b: document.getElementById(`${uid}_base`).value,
+                            v: document.getElementById(`${uid}_disc`).value
+                        });
+                    }
                 });
 
                 const dynTables = [];
-                document.querySelectorAll('.dynamic-table-wrapper').forEach(wrapper => {
-                    const type = wrapper.dataset.type;
+                document.querySelectorAll('.dynamic-tariff-wrapper').forEach(wrapper => {
+                    const type = wrapper.getAttribute('data-type');
                     const start = wrapper.querySelector('.dyn-start-date').value;
                     const end = wrapper.querySelector('.dyn-end-date').value;
                     const status = wrapper.querySelector('.dyn-status-select').value;
-                    const colCount = type === 'Factory' ? DYNAMIC_FACTORY_DISC_COLS : DYNAMIC_ICD_DISC_COLS;
+                    const colCount = (type === 'Factory') ? DYNAMIC_FACTORY_DISC_COLS : DYNAMIC_ICD_DISC_COLS;
                     const rowCount = 4;
                     const tableValues = [];
+
                     const inputs = wrapper.querySelectorAll('.dyn-input');
                     for (let i = 0; i < rowCount; i++) {
                         const rowVals = [];
@@ -1046,17 +1460,21 @@
 
                 const incValues = [];
                 document.querySelectorAll('#tbodyIncentive tr').forEach(tr => {
-                    const uid = tr.querySelector('select').id.split('_line')[0];
-                    incValues.push({
-                        l: document.getElementById(`${uid}_line`).value,
-                        d20: document.getElementById(`${uid}_d20`).value,
-                        d40: document.getElementById(`${uid}_d40`).value,
-                        rem: document.getElementById(`${uid}_rem`).value
-                    });
+                    const selectEl = tr.querySelector('select');
+                    if(selectEl) {
+                        const uid = selectEl.id.split('_line')[0];
+                        incValues.push({
+                            l: document.getElementById(`${uid}_line`).value,
+                            d20: document.getElementById(`${uid}_d20`).value,
+                            d40: document.getElementById(`${uid}_d40`).value,
+                            rem: document.getElementById(`${uid}_rem`).value
+                        });
+                    }
                 });
 
-                // Get Approval Doc Link
                 const approvalDocUrl = document.getElementById('finalDocLink').value || "";
+                const clb = document.getElementById('customerListBox');
+                const custListVal = clb ? clb.value : "";
 
                 const fd = new FormData();
                 fd.append('Date', document.getElementById('dateToday').value);
@@ -1064,8 +1482,7 @@
                 fd.append('Email', `Ref: ${document.getElementById('tariffNo').value} | Dates: ${document.getElementById('dateFrom').value} to ${document.getElementById('dateTo').value} | Mode: ${mode} | Type: ${document.getElementById('destuffType').value}`);
                 fd.append('Phone', `Valid: ${document.getElementById('validity').value} | Free: ${document.getElementById('freeDays').value} | CType: ${document.getElementById('customerType').value} | Vol: ${document.getElementById('volMonth').value}`);
                 fd.append('Department', `Sales: ${document.getElementById('salesPerson').value} | CHA: ${document.getElementById('chaName').value} | TC: ${document.getElementById('transportClaimedBy').value} | IC: ${document.getElementById('incentiveClaimedBy').value}`);
-                const customerListVal = document.getElementById('customerListBox') ? document.getElementById('customerListBox').value : "";
-                fd.append('City', `Ver: ${document.getElementById('version').value} | Rem: ${document.getElementById('remarks').value} | AppDoc: ${approvalDocUrl} | CustList: ${customerListVal}`);
+                fd.append('City', `Ver: ${document.getElementById('version').value} | Rem: ${document.getElementById('remarks').value} | AppDoc: ${approvalDocUrl} | CustList: ${custListVal}`);
                 fd.append('Data1', JSON.stringify(factoryValues));
                 fd.append('Data2', JSON.stringify(icdValues));
                 fd.append('Data3', JSON.stringify(transValues));
@@ -1097,11 +1514,11 @@
                     ic: document.getElementById('incentiveClaimedBy').value,
                     ver: document.getElementById('version').value,
                     rem: document.getElementById('remarks').value,
-                    appDoc: approvalDocUrl, // Save Locally
-                    custList: customerListVal,
+                    appDoc: approvalDocUrl,
+                    custList: custListVal,
                     jF: JSON.stringify(factoryValues),
                     jI: JSON.stringify(icdValues),
-                    jT: JSON.stringify(transValues), 
+                    jT: JSON.stringify(transValues),
                     jInc: JSON.stringify(incValues)
                 };
 
@@ -1112,8 +1529,6 @@
                     globalRecords.push(newRec);
                 }
                 updateDropdown(); 
-                
-                // Update Approval Doc UI
                 updateApprovalDocUI(approvalDocUrl);
 
                 clearInterval(interval);
@@ -1126,9 +1541,7 @@
                     toggleReadOnly(true);
                     
                     setTimeout(() => {
-                        if (confirm("Do You want Download Updated Excel?")) {
-                            downloadExcel();
-                        }
+                        downloadExcel();
                     }, 300);
                 }, 500);
 
@@ -1141,30 +1554,41 @@
 
         async function startSync() {
             const statusEl = document.getElementById('syncStatus');
-            statusEl.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Loading...';
+            if (statusEl) statusEl.innerHTML = '<i class="fas fa-circle-notch fa-spin mr-1"></i> Connecting...';
             try {
                 const response = await fetch(DIRECT_CSV_URL + '&t=' + Date.now());
                 if (!response.ok) throw new Error("Blocked");
                 const text = await response.text();
                 processCloudData(parseCSV(text));
-                statusEl.innerHTML = `<i class="fas fa-circle text-green-600 mr-1" style="font-size: 8px;"></i> <span class="font-extrabold text-green-900">Online</span>`;
+                if (statusEl) statusEl.innerHTML = `<i class="fas fa-circle text-green-600 mr-1" style="font-size: 8px;"></i> <span class="font-extrabold text-green-900">Online</span>`;
             } catch (e) {
                 syncWithVizApi();
             }
         }
+
         function syncWithVizApi() {
             const callbackName = 'jsonp_' + Date.now();
             window[callbackName] = function(response) {
-                if (response.status === 'error') return;
-                const rows = response.table.rows.map(r => r.c.map(c => c ? c.v : ""));
-                document.getElementById('syncStatus').innerHTML = `<i class="fas fa-circle text-green-600 mr-1" style="font-size: 8px;"></i> <span class="font-extrabold text-green-900">Online (API)</span>`;
+                if (!response || response.status === 'error') {
+                    const statusEl = document.getElementById('syncStatus');
+                    if (statusEl) statusEl.innerHTML = `<i class="fas fa-exclamation-triangle text-amber-500 mr-1"></i> <span class="text-amber-700">Sync Error</span>`;
+                    return;
+                }
+                const rows = response.table.rows.map(r => r.c ? r.c.map(c => c ? c.v : "") : []);
+                const statusEl = document.getElementById('syncStatus');
+                if (statusEl) statusEl.innerHTML = `<i class="fas fa-circle text-green-600 mr-1" style="font-size: 8px;"></i> <span class="font-extrabold text-green-900">Online</span>`;
                 processCloudData(rows);
-                document.getElementById(callbackName).remove();
+                const scriptEl = document.getElementById(callbackName);
+                if (scriptEl) scriptEl.remove();
                 delete window[callbackName];
             };
             const script = document.createElement('script');
             script.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?gid=0&headers=0&tqx=responseHandler:${callbackName}`;
             script.id = callbackName;
+            script.onerror = function() {
+                const statusEl = document.getElementById('syncStatus');
+                if (statusEl) statusEl.innerHTML = `<i class="fas fa-times-circle text-red-600 mr-1"></i> <span class="text-red-700">Offline</span>`;
+            };
             document.body.appendChild(script);
         }
 
@@ -1192,7 +1616,7 @@
                         valid: val(m2,'Valid:'), free: val(m2,'Free:'), cType: val(m2,'CType:'), vol: val(m2,'Vol:'),
                         sales: val(m3,'Sales:'), cha: val(m3,'CHA:'), tc: val(m3,'TC:'), ic: val(m3,'IC:'),
                         ver: val(m4,'Ver:'), rem: val(m4,'Rem:'), 
-                        appDoc: val(m4, 'AppDoc:'), // Load Approval Doc
+                        appDoc: val(m4, 'AppDoc:'),
                         custList: val(m4, 'CustList:'),
                         jF: r[6], jI: r[7], jT: r[8], jInc: r[9]
                     });
@@ -1200,50 +1624,31 @@
             });
             globalRecords = Array.from(recordMap.values());
             updateDropdown();
-            if (document.getElementById('bulkApprovalModal').style.display === 'flex') {
+            const bulkModal = document.getElementById('bulkApprovalModal');
+            if (bulkModal && bulkModal.style.display === 'flex') {
                 renderBulkApprovalList();
             }
         }
-        
+
         function parseDateToISO(dateStr) {
             if (!dateStr) return "";
             dateStr = dateStr.trim();
-            
-            // 1. Check for ISO format (YYYY-MM-DD)
             const isoMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
 
-            // 2. Check for DD/MM/YYYY or DD-MM-YYYY
             const dmyMatch = dateStr.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
             if (dmyMatch) {
                 return `${dmyMatch[3]}-${dmyMatch[2].padStart(2,'0')}-${dmyMatch[1].padStart(2,'0')}`;
             }
-            
-            // 3. Handle M/D/YYYY or MM/DD/YYYY (Common from Google Sheets US locale)
-            // Assumes if not ISO and not DD/MM/YYYY match above, it might be M/D/Y
-            // We check for slash
-            if (dateStr.includes('/')) {
-                const parts = dateStr.split('/');
-                if (parts.length === 3) {
-                    // Try to guess: if first part > 12, it must be day -> DD/MM/YYYY
-                    // else, assume MM/DD/YYYY or DD/MM/YYYY based on context.
-                    // Google Sheets API v4 often returns serial number or formatted string.
-                    // If visual string: usually depends on sheet locale.
-                    // Let's assume DD/MM/YYYY for Indian context since "Hind Terminals".
-                    // (Already covered by regex above)
-                }
+
+            const gviMatch = dateStr.match(/Date\((\d+),(\d+),(\d+)\)/);
+            if (gviMatch) {
+                const year = gviMatch[1];
+                const month = String(parseInt(gviMatch[2]) + 1).padStart(2, '0');
+                const day = gviMatch[3].padStart(2, '0');
+                return `${year}-${month}-${day}`;
             }
 
-            // 4. Handle GViz format Date(yyyy,m,d)
-            const gvizMatch = dateStr.match(/Date\((\d+),(\d+),(\d+)\)/);
-            if (gvizMatch) {
-                const y = gvizMatch[1];
-                const m = String(parseInt(gvizMatch[2]) + 1).padStart(2, '0');
-                const d = String(gvizMatch[3]).padStart(2, '0');
-                return `${y}-${m}-${d}`;
-            }
-
-            // 5. Fallback: Javascript Date Parser (handles "Dec 14, 2025" etc)
             const d = new Date(dateStr);
             if (!isNaN(d.getTime())) {
                 return d.toISOString().split('T')[0];
@@ -1254,40 +1659,554 @@
 
         function updateDropdown() {
             const dd = document.getElementById('cloudHistory');
+            if (!dd) return;
             dd.innerHTML = '<option value="">-- Select Customer (A-Z) --</option>';
             globalRecords.sort((a,b) => a.name.localeCompare(b.name)).forEach(r => {
-                // Modified per request: Name (Mode) only
                 const opt = document.createElement('option'); 
                 opt.value = r.id; 
                 opt.text = `${r.name} (${r.mode})`; 
-                opt.style.fontWeight = "bold"; // Ensure options are bold if supported
+                opt.style.fontWeight = "bold";
                 dd.appendChild(opt);
             });
+
+            const clb = document.getElementById('customerListBox');
+            if (clb) {
+                const currentVal = clb.value;
+                clb.innerHTML = '<option value="">-- Select Customer --</option>';
+                const uniqueNames = [...new Set(globalRecords.map(r => r.name).filter(Boolean))].sort((a,b) => a.localeCompare(b));
+                uniqueNames.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.text = name;
+                    clb.appendChild(opt);
+                });
+                if (currentVal) clb.value = currentVal;
+            }
         }
 
         function val(arr, key) { const f = arr.find(s => s.includes(key)); return f ? f.split(key)[1].trim() : ""; }
 
-        function loadFromDropdown(id) { const r = globalRecords.find(x => x.id == id); if(r) loadRecord(r); }
+        function handleFilterEnter() {
+            const input = document.getElementById('filterInput');
+            const val = (input ? input.value : '').trim().toLowerCase();
+            if (!val) return;
+            const dd = document.getElementById('cloudHistory');
+            if (!dd) return;
+            for (let i = 1; i < dd.options.length; i++) {
+                if (dd.options[i].text.toLowerCase().includes(val)) {
+                    dd.selectedIndex = i;
+                    loadFromDropdown(dd.value);
+                    const box = document.getElementById('filterSuggestionBox');
+                    if (box) box.classList.add('hidden');
+                    break;
+                }
+            }
+        }
+
+        function loadFromDropdown(id) { 
+            if (!id) {
+                const dd = document.getElementById('cloudHistory');
+                if (dd && dd.value) id = dd.value;
+            }
+            const r = globalRecords.find(x => x.id == id); 
+            if(!r) return;
+            if (currentUserRole === 'viewer') {
+                renderViewerReport(r);
+            } else {
+                loadRecord(r); 
+            }
+        }
+
+        function formatViewerDate(dStr) {
+            if (!dStr) return '--';
+            dStr = dStr.toString().trim();
+            const isoMatch = dStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+            if (isoMatch) {
+                return `${isoMatch[3].padStart(2, '0')}-${isoMatch[2].padStart(2, '0')}-${isoMatch[1]}`;
+            }
+            const dmyMatch = dStr.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);
+            if (dmyMatch) {
+                return `${dmyMatch[1].padStart(2, '0')}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[3]}`;
+            }
+            const gviMatch = dStr.match(/Date\((\d+),(\d+),(\d+)\)/);
+            if (gviMatch) {
+                const year = gviMatch[1];
+                const month = String(parseInt(gviMatch[2]) + 1).padStart(2, '0');
+                const day = gviMatch[3].padStart(2, '0');
+                return `${day}-${month}-${year}`;
+            }
+            return dStr;
+        }
+
+        let currentViewerCustList = "";
+        function openViewerCustomerList() {
+            renderCustomerListModal(currentViewerCustList);
+            document.getElementById('customerListModal').style.display = 'flex';
+        }
+
+        function renderViewerReport(rec) {
+            const container = document.getElementById('viewerReportArea');
+            if (!container) return;
+            container.style.display = 'block';
+
+            const emptyState = document.getElementById('viewerEmptyState');
+            if (emptyState) emptyState.style.display = 'none';
+
+            let contentDiv = document.getElementById('viewerContent');
+            if (!contentDiv) {
+                contentDiv = document.createElement('div');
+                contentDiv.id = 'viewerContent';
+                container.appendChild(contentDiv);
+            }
+
+            // Extract metadata
+            const refNo = rec.ref || '--';
+            const displayDate = formatViewerDate(rec.date);
+            const custName = (rec.name || '--').toUpperCase();
+            const tariffMode = rec.mode || 'Discounted Tariff';
+            let destuffType = rec.type || 'Both (Factory & ICD)';
+            if (destuffType === 'Both') destuffType = 'Both (Factory & ICD)';
+            else if (destuffType === 'Factory') destuffType = 'Factory Destuffing';
+            else if (destuffType === 'ICD') destuffType = 'ICD Destuffing';
+
+            const customerType = rec.cType || '--';
+            const volMonth = rec.vol || '--';
+            const cha = rec.cha || '--';
+            const version = rec.ver || 'VERSION 01';
+            const salesPerson = (rec.sales || '--').toUpperCase();
+            
+            let effFrom = '--', endDate = '--';
+            if (rec.dates && rec.dates.includes('to')) {
+                const parts = rec.dates.split('to');
+                effFrom = formatViewerDate(parts[0].trim());
+                endDate = formatViewerDate(parts[1].trim());
+            } else if (rec.dates) {
+                effFrom = formatViewerDate(rec.dates);
+            }
+
+            const validFor = rec.valid || '--';
+            let freeDays = rec.free || '--';
+            if (freeDays !== '--' && !freeDays.toUpperCase().includes('DAY')) {
+                freeDays = freeDays + ' DAYS';
+            }
+            const freeDaysCount = (rec.free || '').replace(/[^0-9]/g, '') || '10';
+
+            const status = 'ACTIVE';
+            let approvalDocHtml = '-';
+            if (rec.appDoc && rec.appDoc.trim().length > 5) {
+                approvalDocHtml = `<a href="${rec.appDoc.trim()}" target="_blank" style="color: #000; text-decoration: underline; font-weight: 900;">VIEW</a>`;
+            }
+            currentViewerCustList = (rec.custList || '').trim();
+            let custListHtml = '-';
+            if (currentViewerCustList && currentViewerCustList !== '-' && currentViewerCustList.toLowerCase() !== 'null') {
+                custListHtml = `<a href="javascript:void(0)" onclick="openViewerCustomerList()" style="color: #0284c7; text-decoration: underline; font-weight: 900; cursor: pointer;" title="Click to view full customer list">Show List</a>`;
+            }
+
+            // Factory Section Parsing
+            let fData = [];
+            let fMeta = null;
+            try {
+                fData = JSON.parse(rec.jF || '[]');
+                if (fData.length > 0 && fData[fData.length - 1].meta === 'DATES') {
+                    fMeta = fData.pop();
+                }
+            } catch(e) { fData = []; }
+
+            const fStatus = (fMeta && fMeta.status) ? fMeta.status.toUpperCase() : 'ACTIVE';
+            const fStart = (fMeta && fMeta.s) ? formatViewerDate(fMeta.s) : effFrom;
+            const fEnd = (fMeta && fMeta.e) ? formatViewerDate(fMeta.e) : endDate;
+
+            let factoryRowsHtml = '';
+            factoryData.forEach((row, rIdx) => {
+                let pCells = '';
+                let pTotal = 0;
+                row.p.forEach(val => {
+                    pTotal += val;
+                    pCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${val}</td>`;
+                });
+                
+                const dRow = normalizeDiscountRow(fData[rIdx], 7);
+                let dCells = '';
+                let dTotal = 0;
+                for (let c = 0; c < 7; c++) {
+                    const num = Number(dRow[c]) || 0;
+                    dTotal += num;
+                    dCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${num}</td>`;
+                }
+                const finalBilling = pTotal - dTotal;
+
+                const rBg = (rIdx % 2 === 0) ? '#ffffff' : '#eef2f6';
+                factoryRowsHtml += `
+                <tr style="background-color: ${rBg};">
+                    <td style="border: 1px solid #000; padding: 4px 4px; text-align: left; font-weight: bold;">${row.slab}</td>
+                    ${pCells}
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${pTotal}</td>
+                    ${dCells}
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${dTotal}</td>
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${finalBilling}</td>
+                </tr>`;
+            });
+
+            // ICD Section Parsing
+            let iData = [];
+            let iMeta = null;
+            try {
+                iData = JSON.parse(rec.jI || '[]');
+                if (iData.length > 0 && iData[iData.length - 1].meta === 'DATES') {
+                    iMeta = iData.pop();
+                }
+            } catch(e) { iData = []; }
+
+            const iStatus = (iMeta && iMeta.status) ? iMeta.status.toUpperCase() : 'ACTIVE';
+            const iStart = (iMeta && iMeta.s) ? formatViewerDate(iMeta.s) : effFrom;
+            const iEnd = (iMeta && iMeta.e) ? formatViewerDate(iMeta.e) : endDate;
+
+            let icdRowsHtml = '';
+            icdData.forEach((row, rIdx) => {
+                let pCells = '';
+                let pTotal = 0;
+                row.p.forEach(val => {
+                    pTotal += val;
+                    pCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${val}</td>`;
+                });
+                
+                const dRow = normalizeDiscountRow(iData[rIdx], 8);
+                let dCells = '';
+                let dTotal = 0;
+                for (let c = 0; c < 8; c++) {
+                    const num = Number(dRow[c]) || 0;
+                    dTotal += num;
+                    dCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${num}</td>`;
+                }
+                const finalBilling = pTotal - dTotal;
+
+                const irBg = (rIdx % 2 === 0) ? '#ffffff' : '#eef2f6';
+                icdRowsHtml += `
+                <tr style="background-color: ${irBg};">
+                    <td style="border: 1px solid #000; padding: 4px 4px; text-align: left; font-weight: bold;">${row.slab}</td>
+                    ${pCells}
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${pTotal}</td>
+                    ${dCells}
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${dTotal}</td>
+                    <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${finalBilling}</td>
+                </tr>`;
+            });
+
+            // Transport Tariff Parsing
+            let rawT = [];
+            try { rawT = JSON.parse(rec.jT || '[]'); } catch(e) { rawT = []; }
+            const realT = rawT.filter(x => !x || x._sys_type !== 'DYNAMIC_DATA');
+            const tcName = (rec.tc || rec.name || 'AR SHIPPING').toUpperCase();
+
+            let transportRowsHtml = '';
+            if (realT.length === 0 || (realT.length === 1 && !realT[0].t && !realT[0].d && !realT[0].b && !realT[0].v)) {
+                transportRowsHtml = `
+                <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 2px;">
+                    <span><strong>Transporter :</strong> OTHER</span>
+                    <span><strong>Origin :</strong> Kilaraipur</span>
+                    <span><strong>Destination :</strong> --</span>
+                    <span><strong>Return Empty :</strong> Empty Yard</span>
+                    <span><strong>Discount (₹) :</strong> 0</span>
+                </div>
+                <div style="margin-top: 2px;"><strong>Remarks :</strong> STANDARD SUBSIDY ON HTPL A/C BOXES 1500/- MGG, 2000 OTHERS LOCATION</div>`;
+            } else {
+                realT.forEach(t => {
+                    transportRowsHtml += `
+                    <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 2px;">
+                        <span><strong>Transporter :</strong> ${t.t || 'OTHER'}</span>
+                        <span><strong>Origin :</strong> Kilaraipur</span>
+                        <span><strong>Destination :</strong> ${t.d || '--'}</span>
+                        <span><strong>Return Empty :</strong> ${t.ret || 'Empty Yard'}</span>
+                        <span><strong>Discount (₹) :</strong> ${t.v || '0'}</span>
+                    </div>
+                    <div style="margin-top: 2px;"><strong>Remarks :</strong> ${t.b || '--'}</div>`;
+                });
+            }
+
+            // Incentive Details Parsing
+            let rawInc = [];
+            try { rawInc = JSON.parse(rec.jInc || '[]'); } catch(e) { rawInc = []; }
+            const icName = (rec.ic || rec.name || 'AR SHIPPING').toUpperCase();
+
+            let incRowsHtml = '';
+            if (rawInc.length === 0 || (rawInc.length === 1 && !rawInc[0].l && !rawInc[0].d20 && !rawInc[0].d40 && !rawInc[0].rem)) {
+                incRowsHtml = `
+                <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 2px;">
+                    <span><strong>Line (MSC / Non MSC) :</strong> --</span>
+                    <span><strong>Discount 20&quot; :</strong> --</span>
+                    <span><strong>Discount 40&quot; :</strong> --</span>
+                    <span><strong>Remarks :</strong> --</span>
+                </div>`;
+            } else {
+                rawInc.forEach(x => {
+                    incRowsHtml += `
+                    <div style="display: flex; flex-wrap: wrap; gap: 24px; margin-top: 2px;">
+                        <span><strong>Line (MSC / Non MSC) :</strong> ${x.l || '--'}</span>
+                        <span><strong>Discount 20&quot; :</strong> ${x.d20 || '--'}</span>
+                        <span><strong>Discount 40&quot; :</strong> ${x.d40 || '--'}</span>
+                        <span><strong>Remarks :</strong> ${x.rem || '--'}</span>
+                    </div>`;
+                });
+            }
+
+            // Special Notes
+            const specialNotes = (rec.rem && rec.rem.trim()) ? rec.rem.trim() : '-';
+
+            // Build Full Corporate HTML matching Screenshot 2
+            let html = `
+            <div class="no-print flex justify-between items-center bg-gray-50 border border-gray-300 px-4 py-2 rounded mb-4">
+                <span class="text-xs font-bold text-gray-700"><i class="fas fa-check-circle text-emerald-600 mr-1.5"></i> Showing Official Tariff Sheet for <strong>${custName}</strong></span>
+                <button onclick="window.print()" class="btn-uniform btn-vb-slate text-xs"><i class="fas fa-print mr-1"></i> Print / Save PDF</button>
+            </div>
+
+            <div style="background-color: #f4f6f8; color: #000000; font-family: Arial, Helvetica, sans-serif; padding: 14px 18px; border: 1.5px solid #000000; border-radius: 2px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <!-- Header -->
+                <div style="border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start;">
+                    <div style="text-align: left;">
+                        <h1 style="font-size: 21px; font-weight: 900; color: #000; margin: 0; text-transform: uppercase; letter-spacing: 0.5px;">HIND TERMINALS PVT. LTD. (HTPL)</h1>
+                        <h2 style="font-size: 15px; font-weight: 800; color: #000; margin: 2px 0 0 0; text-transform: uppercase; text-decoration: underline;">IMPORT TARIFF SHEET</h2>
+                        <h3 style="font-size: 11.5px; font-weight: 800; color: #000; margin: 2px 0 0 0; text-transform: uppercase;">DISCOUNTED THC &amp; FREE DAYS</h3>
+                    </div>
+                    <div style="border: 1.5px solid #000; padding: 4px 10px; font-size: 11px; font-weight: 800; text-align: left; min-width: 190px;">
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 3px;">
+                            <span>Ref No. :</span>
+                            <span style="font-weight: 900;">${refNo}</span>
+                        </div>
+                        <div style="display: flex; justify-content: space-between;">
+                            <span>Date :</span>
+                            <span style="font-weight: 900;">${displayDate}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3-Column Metadata Table -->
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 11px; font-weight: bold; line-height: 1.45;">
+                    <tbody>
+                        <tr>
+                            <td style="width: 13%; padding: 2px 0;">Tariff Mode</td>
+                            <td style="width: 2%;">:</td>
+                            <td style="width: 19%; font-weight: 800;">${tariffMode}</td>
+
+                            <td style="width: 13%; padding: 2px 0;">Version</td>
+                            <td style="width: 2%;">:</td>
+                            <td style="width: 19%; font-weight: 800;">${version}</td>
+
+                            <td style="width: 13%; padding: 2px 0;">Tariff Status</td>
+                            <td style="width: 2%;">:</td>
+                            <td style="width: 17%; font-weight: 800;">${status}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0;">Destuffing Type</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${destuffType}</td>
+
+                            <td style="padding: 2px 0;">Sales Person</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${salesPerson}</td>
+
+                            <td style="padding: 2px 0;">Approval Doc</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${approvalDocHtml}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0;">Customer Name</td>
+                            <td>:</td>
+                            <td style="font-weight: 900; text-transform: uppercase;">${custName}</td>
+
+                            <td style="padding: 2px 0;">Effective From</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${effFrom}</td>
+
+                            <td style="padding: 2px 0;">Customer List</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${custListHtml}</td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0;">Customer Type</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${customerType}</td>
+
+                            <td style="padding: 2px 0;">End Date</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${endDate}</td>
+
+                            <td colspan="3"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0;">Vol / Month</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${volMonth}</td>
+
+                            <td style="padding: 2px 0;">Valid For</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${validFor}</td>
+
+                            <td colspan="3"></td>
+                        </tr>
+                        <tr>
+                            <td style="padding: 2px 0;">CHA / Forwarder</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${cha}</td>
+
+                            <td style="padding: 2px 0;">Free Days</td>
+                            <td>:</td>
+                            <td style="font-weight: 800;">${freeDays}</td>
+
+                            <td colspan="3"></td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 1. Factory Destuffing Section -->
+                <div style="border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 3px 6px; margin: 10px 0 4px 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 900;">
+                    <div>1. FACTORY DESTUFFING TARIFF &nbsp;&nbsp;&nbsp;&nbsp; (Status : ${fStatus})</div>
+                    <div>Period : ${fStart} To ${fEnd}</div>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 9.5px; margin-bottom: 10px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #000; font-weight: 800; background-color: #e2e8f0;">
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 11%; text-align: center;">Weight Slab</th>
+                            <th colspan="8" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">
+                                PUBLIC TARIFF (INR)<br>
+                                <span style="font-size: 7.5px; font-weight: normal;">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 - Effective 8th June 2026)</span>
+                            </th>
+                            <th colspan="8" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">DISCOUNTED TARIFF (INR)</th>
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 8.5%; text-align: center;">Total Billing<br><span style="font-size: 8px; font-weight: normal;">(Public - Disc.)</span></th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #000; font-size: 8.5px; font-weight: 800; background-color: #e2e8f0; text-align: center;">
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Terminal Handling</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weighment</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC and Congestion</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Terminal Handling</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weighment</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC and Congestion</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Waiver</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total Disc.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${factoryRowsHtml}
+                    </tbody>
+                </table>
+
+                <!-- 2. ICD Destuffing Section -->
+                <div style="border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 3px 6px; margin: 10px 0 4px 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 900;">
+                    <div>2. ICD DESTUFFING WEIGHT SLAB &nbsp;&nbsp;&nbsp;&nbsp; (Status : ${iStatus})</div>
+                    <div>Period : ${iStart} To ${iEnd}</div>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 9.5px; margin-bottom: 4px;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #000; font-weight: 800; background-color: #e2e8f0;">
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 11%; text-align: center;">Weight Slab</th>
+                            <th colspan="9" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">
+                                PUBLIC TARIFF (INR)<br>
+                                <span style="font-size: 7.5px; font-weight: normal;">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 - Effective 8th June 2026)</span>
+                            </th>
+                            <th colspan="9" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">DISCOUNTED TARIFF (INR)</th>
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 8.5%; text-align: center;">Total Billing<br><span style="font-size: 8px; font-weight: normal;">(Public - Disc.)</span></th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #000; font-size: 8.5px; font-weight: 800; background-color: #e2e8f0; text-align: center;">
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Destuff</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">THC</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weight</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC/Cong</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Destuff</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">THC</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weight</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC/Cong</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Waiver</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total Disc.</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${icdRowsHtml}
+                    </tbody>
+                </table>
+
+                <!-- Note below ICD -->
+                <div style="text-align: center; font-size: 11px; font-weight: 900; margin: 4px 0 10px 0; color: #000;">
+                    Note : Discounted : Arrival + ${freeDaysCount} Days Free Time Only
+                </div>
+
+                <!-- 3. Transport Tariff -->
+                <div style="border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 3px 6px; margin: 8px 0 3px 0; font-size: 11px; font-weight: 900;">
+                    3. TRANSPORT TARIFF
+                </div>
+                <div style="padding: 2px 6px 6px 6px; font-size: 11px; font-weight: bold; line-height: 1.7;">
+                    <div><strong>Claimed By :</strong> ${tcName}</div>
+                    ${transportRowsHtml}
+                </div>
+
+                <!-- 4. Incentive Details -->
+                <div style="border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 3px 6px; margin: 8px 0 3px 0; font-size: 11px; font-weight: 900;">
+                    4. INCENTIVE DETAILS
+                </div>
+                <div style="padding: 2px 6px 6px 6px; font-size: 11px; font-weight: bold; line-height: 1.7;">
+                    <div><strong>Claimed By :</strong> ${icName}</div>
+                    ${incRowsHtml}
+                </div>
+
+                <!-- Remarks / Special Notes -->
+                <div style="border-top: 2px solid #000; padding: 4px 6px 2px 6px; margin: 8px 0 2px 0; font-size: 11px; font-weight: 900;">
+                    Remarks / Special Notes :
+                </div>
+                <div style="padding: 0 6px 8px 6px; font-size: 11px; font-weight: bold;">
+                    ${specialNotes}
+                </div>
+            </div>`;
+
+            contentDiv.innerHTML = html;
+            window.scrollTo({ top: container.offsetTop - 70, behavior: 'smooth' });
+        }
+
         function loadRecord(rec) {
-            if(!confirm("Load " + rec.name + "?")) return;
             loadedRecordId = rec.id; 
             document.getElementById('recordIdStore').value = rec.id;
             document.getElementById('customerName').value = rec.name;
             document.getElementById('tariffNo').value = rec.ref;
-                updateProminentFreeDaysDisplay();
-    toggleTariffTables();
-    toggleReadOnly(true);
-            // DATE PARSING LOGIC: Handle common formats
+            updateProminentFreeDaysDisplay();
+            toggleTariffTables();
+            toggleReadOnly(true);
+
             const parsedDate = parseDateToISO(rec.date);
             if (parsedDate) {
                 document.getElementById('dateToday').value = parsedDate;
             }
 
-
-            if(rec.dates && rec.dates.includes('to')) { const p = rec.dates.split('to'); document.getElementById('dateFrom').value = p[0].trim(); document.getElementById('dateTo').value = p[1].trim(); }
+            if(rec.dates && rec.dates.includes('to')) { 
+                const p = rec.dates.split('to'); 
+                document.getElementById('dateFrom').value = p[0].trim(); 
+                document.getElementById('dateTo').value = p[1].trim(); 
+            }
             
             const map = {'tariffMode':'mode','destuffType':'type','customerType':'cType','volMonth':'vol','chaName':'cha','salesPerson':'sales','freeDays':'free','validity':'valid','version':'ver','remarks':'rem','customerListBox':'custList'};
-            for(let k in map) document.getElementById(k).value = rec[map[k]] || "";
+            const clb = document.getElementById('customerListBox');
+            if (clb && rec.custList && !Array.from(clb.options).some(o => o.value === rec.custList)) {
+                const opt = document.createElement('option');
+                opt.value = rec.custList;
+                opt.text = rec.custList;
+                clb.appendChild(opt);
+            }
+            for(let k in map) {
+                const el = document.getElementById(k);
+                if (el) el.value = rec[map[k]] || "";
+            }
             document.getElementById('transportClaimedBy').value = rec.tc || rec.name;
             document.getElementById('incentiveClaimedBy').value = rec.ic || rec.name;
 
@@ -1338,7 +2257,7 @@
             const dynDataList = [];
 
             rawTransportData.forEach(item => {
-                if (item._sys_type === 'DYNAMIC_DATA') {
+                if (item && item._sys_type === 'DYNAMIC_DATA') {
                     item.payload.forEach(tbl => dynDataList.push(tbl));
                 } else {
                     realTransData.push(item);
@@ -1358,11 +2277,6 @@
             const appUrl = rec.appDoc || "";
             document.getElementById("finalDocLink").value = appUrl;
             updateApprovalDocUI(appUrl);
-
-            calculateMonths(true); // Don't overwrite loaded table dates
-            updateProminentFreeDaysDisplay();
-toggleTariffTables();
-toggleReadOnly(true);
         }
 
         function updateApprovalDocUI(url) {
@@ -1377,19 +2291,72 @@ toggleReadOnly(true);
                 txt.classList.remove('hidden');
             }
         }
+
         function viewApprovalDoc() {
-            // Helper if needed, but anchor tag handles it
+            // Helper if needed
+        }
+
+        function calcRow(uid, colCount) {
+            let pTotal = 0, dTotal = 0;
+            for(let i=0; ; i++) {
+                const pInput = document.getElementById(`${uid}_p${i}`);
+                if(!pInput) break;
+                pTotal += parseFloat(pInput.value)||0;
+            }
+            for(let i=0; i<colCount; i++) {
+                const dInput = document.getElementById(`${uid}_d${i}`);
+                if(dInput) dTotal += parseFloat(dInput.value)||0;
+            }
+            const pTotEl = document.getElementById(`${uid}_ptotal`);
+            if (pTotEl) pTotEl.innerText = pTotal;
+            const dTotEl = document.getElementById(`${uid}_dtotal`);
+            if (dTotEl) dTotEl.innerText = dTotal;
+            const finEl = document.getElementById(`${uid}_final`);
+            if (finEl) finEl.innerText = (pTotal - dTotal);
+        }
+
+        function handleDiscountEnter(event) {
+            if(event.key !== 'Enter') return;
+            const match = (event.target.id || '').match(/^(.*)_(\d+)_d(\d+)$/);
+            if(!match) return;
+            const next = document.getElementById(`${match[1]}_${parseInt(match[2], 10) + 1}_d${match[3]}`);
+            if(next) {
+                event.preventDefault();
+                next.focus();
+                if(next.select) next.select();
+            }
+        }
+
+        function renderTable(tableId, data, colCount) {
+            const tbl = document.getElementById(tableId);
+            if (!tbl) return;
+            const tbody = tbl.querySelector('tbody'); 
+            if (!tbody) return;
+            tbody.innerHTML = '';
+            data.forEach((row, rIdx) => {
+                const tr = document.createElement('tr'); const uid = `${tableId}_${rIdx}`;
+                let html = `<td class="font-semibold text-left px-2 weight-slab-cell">${row.slab}</td>`;
+                let pTotal = 0;
+                row.p.forEach((val, cIdx) => { 
+                    pTotal += val; 
+                    html += `<td><input type="number" id="${uid}_p${cIdx}" value="${val}" readonly tabindex="-1" class="text-blue-900 font-semibold pointer-events-none"></td>`; 
+                });
+                html += `<td class="tariff-cell-ptotal font-bold text-blue-900" id="${uid}_ptotal">${pTotal}</td>`;
+                for(let i=0; i<colCount; i++) {
+                    html += `<td><input type="number" id="${uid}_d${i}" oninput="calcRow('${uid}', ${colCount})" onkeydown="handleDiscountEnter(event)" class="text-emerald-700 font-semibold"></td>`;
+                }
+                html += `<td class="tariff-cell-dtotal text-red-600 font-bold" id="${uid}_dtotal">0</td><td class="tariff-cell-final text-white font-bold" id="${uid}_final">${pTotal}</td>`;
+                tr.innerHTML = html; tbody.appendChild(tr);
+            });
         }
 
         function normalizeDiscountRow(row, colCount) {
             const values = Array.isArray(row) ? row : [];
-            if(colCount === FACTORY_DISC_COLS && values.length === FACTORY_DISC_COLS + 1) {
-                return [...values.slice(0, 6), values[7] ?? ""];
+            const result = [];
+            for (let i = 0; i < colCount; i++) {
+                result.push(values[i] ?? "");
             }
-            if(colCount === ICD_DISC_COLS && values.length === ICD_DISC_COLS + 1) {
-                return [...values.slice(0, 7), values[8] ?? ""];
-            }
-            return values.slice(0, colCount);
+            return result;
         }
 
         function fillT(tid, json, r, c) { 
@@ -1403,47 +2370,73 @@ toggleReadOnly(true);
                     }
                     calcRow(`${tid}_${i}`, c);
                 }
+                const tickEl = document.getElementById(tid === 'tableFactory' ? 'factoryMassWaiverTick' : (tid === 'tableICD' ? 'icdMassWaiverTick' : null));
+                if (tickEl) {
+                    const colIdx = tid === 'tableFactory' ? 6 : 7;
+                    let isFullWaiver = true;
+                    const expected = [1000, 1000, 1000, 2000];
+                    for (let i = 0; i < 4; i++) {
+                        const val = parseFloat(document.getElementById(`${tid}_${i}_d${colIdx}`)?.value || 0);
+                        if (val !== expected[i]) {
+                            isFullWaiver = false;
+                            break;
+                        }
+                    }
+                    tickEl.checked = isFullWaiver;
+                }
             } catch(e){} 
         }
+        // ==================== END RESTORED FUNCTIONS ====================
 
-        function renderTable(tableId, data, colCount) {
-            const tbody = document.getElementById(tableId).querySelector('tbody'); tbody.innerHTML = '';
-            data.forEach((row, rIdx) => {
-                const tr = document.createElement('tr'); const uid = `${tableId}_${rIdx}`;
-                let html = `<td class="font-bold text-left px-2 bg-gray-50">${row.slab}</td>`;
-                let pTotal = 0;
-                row.p.forEach((val, cIdx) => { pTotal += val; html += `<td><input type="number" id="${uid}_p${cIdx}" value="${val}" readonly tabindex="-1" class="text-blue-900 font-bold bg-gray-100 pointer-events-none"></td>`; });
-                html += `<td class="bg-blue-100 font-extrabold text-blue-900" id="${uid}_ptotal">${pTotal}</td>`;
-                for(let i=0; i<colCount; i++) html += `<td><input type="number" id="${uid}_d${i}" oninput="calcRow('${uid}', ${colCount})" onkeydown="handleDiscountEnter(event)" class="text-green-700 font-bold border-b border-green-100"></td>`;
-                html += `<td class="bg-yellow-100 text-red-600 font-extrabold" id="${uid}_dtotal">0</td><td class="bg-black text-white font-bold" id="${uid}_final">${pTotal}</td>`;
-                tr.innerHTML = html; tbody.appendChild(tr);
-            });
-        }
-        function calcRow(uid, colCount) {
-            let pTotal = 0, dTotal = 0;
-            for(let i=0; ; i++) {
-                const pInput = document.getElementById(`${uid}_p${i}`);
-                if(!pInput) break;
-                pTotal += parseFloat(pInput.value)||0;
-            }
-            for(let i=0; i<colCount; i++) {
-                const dInput = document.getElementById(`${uid}_d${i}`);
-                if(dInput) dTotal += parseFloat(dInput.value)||0;
-            }
-            document.getElementById(`${uid}_ptotal`).innerText = pTotal;
-            document.getElementById(`${uid}_dtotal`).innerText = dTotal;
-            document.getElementById(`${uid}_final`).innerText = (pTotal - dTotal);
+        function initApp() {
+            document.getElementById('dateToday').valueAsDate = new Date();
+            document.getElementById('tariffNo').value = `TS-${new Date().getFullYear()}${Math.floor(1000+Math.random()*9000)}`;
+            renderTable('tableFactory', factoryData, FACTORY_DISC_COLS);
+            renderTable('tableICD', icdData, ICD_DISC_COLS);
+            addTransportRow();
+            addIncentiveRow();
+            startSync();
+            toggleTariffTables();
+            updateTableStatus('factory');
+            updateTableStatus('icd');
         }
 
-        function handleDiscountEnter(event) {
-            if(event.key !== 'Enter') return;
-            const match = (event.target.id || '').match(/^(.*)_(\d+)_d(\d+)$/);
-            if(!match) return;
-            const next = document.getElementById(`${match[1]}_${parseInt(match[2], 10) + 1}_d${match[3]}`);
-            if(next) {
-                event.preventDefault();
-                next.focus();
-                if(next.select) next.select();
+        function updateTableStatus(type) {
+            const statusSelect = document.getElementById(type + 'StatusSelect');
+            const header = document.getElementById(type + 'Header');
+            if(!statusSelect || !header) return;
+            
+            const val = statusSelect.value;
+            let isExpired = (val === 'Expired');
+
+            // Update UI Colors & Header Background
+            if (isExpired) {
+                statusSelect.className = "ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-red-100 text-red-900 border border-red-400 shadow-sm";
+                header.classList.remove('bg-gradient-factory', 'bg-gradient-icd', 'bg-blue-900', 'bg-purple-900');
+                header.classList.add('bg-gradient-expired'); 
+            } else {
+                statusSelect.className = "ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-sm";
+                header.classList.remove('bg-gradient-expired', 'bg-red-900-imp');
+                if (type === 'factory') header.classList.add('bg-gradient-factory');
+                if (type === 'icd') header.classList.add('bg-gradient-icd');
+            }
+        }
+
+        function handleMassWaiverTick(tableId, isChecked) {
+            const isFactory = tableId === 'tableFactory';
+            const colIdx = isFactory ? 6 : 7;
+            const colCount = isFactory ? FACTORY_DISC_COLS : ICD_DISC_COLS;
+            
+            const waiverValues = isChecked 
+                ? [1000, 1000, 1000, 2000] 
+                : ['', '', '', ''];
+                
+            for (let rIdx = 0; rIdx < 4; rIdx++) {
+                const input = document.getElementById(`${tableId}_${rIdx}_d${colIdx}`);
+                if (input) {
+                    input.value = waiverValues[rIdx];
+                    calcRow(`${tableId}_${rIdx}`, colCount);
+                }
             }
         }
         
@@ -1462,7 +2455,6 @@ toggleReadOnly(true);
         }
 
         function resetForm() { 
-            if (prompt("Enter Password to Create New:") !== "Honey@143143") return alert("Wrong Password");
             if(!confirm("Clear form?")) return; 
             loadedRecordId = null; 
             document.getElementById('recordIdStore').value = ""; 
@@ -1487,6 +2479,12 @@ toggleReadOnly(true);
             updateTableStatus('factory');
             updateTableStatus('icd');
             
+            // Reset Mass Waiver Ticks
+            const fTick = document.getElementById('factoryMassWaiverTick');
+            if (fTick) fTick.checked = false;
+            const iTick = document.getElementById('icdMassWaiverTick');
+            if (iTick) iTick.checked = false;
+
             // Recalculate Main Tables to clear totals
             factoryData.forEach((_, i) => calcRow(`tableFactory_${i}`, FACTORY_DISC_COLS));
             icdData.forEach((_, i) => calcRow(`tableICD_${i}`, ICD_DISC_COLS));
@@ -1506,29 +2504,19 @@ toggleReadOnly(true);
         }
         
         function revalidateRecord() {
-    if(prompt("Password:") !== "Honey@143143") return;
-    
-    toggleReadOnly(false);
-    loadedRecordId = null;
-    document.getElementById('recordIdStore').value = "";
-    
-    const v = document.getElementById('version');
-    v.value = "Version " + ((parseInt(v.value.replace(/\D/g,''))||1)+1);
-    
-    document.getElementById('dateToday').valueAsDate = new Date();
-    
-    // नई लाइन्स: Effective From और End Date खाली करें
-    document.getElementById('dateFrom').value = "";
-    document.getElementById('dateTo').value = "";
-    
-    // Validity field भी खाली हो जाएगा (calculateMonths ट्रिगर करके)
-    calculateMonths();
-    
-    // Prominent Free Days display अपडेट करें (dates N/A दिखाने के लिए)
-    updateProminentFreeDaysDisplay();
-    
-    alert("Version Updated. Effective From और End Date खाली कर दिए गए हैं। नई dates भरकर Save करें – यह एक NEW RECORD बनेगा।");
-}
+            toggleReadOnly(false);
+            loadedRecordId = null;
+            document.getElementById('recordIdStore').value = "";
+            
+            const v = document.getElementById('version');
+            v.value = "Version " + ((parseInt(v.value.replace(/\D/g,''))||1)+1);
+            
+            document.getElementById('dateToday').valueAsDate = new Date();
+            
+            // Purani dates retain rakhi gayi hain
+            calculateMonths();
+            updateProminentFreeDaysDisplay();
+        }
 
         function calculateMonths(skipTableSync = false) { 
             const dateFromVal = document.getElementById('dateFrom').value;
@@ -1574,10 +2562,105 @@ toggleReadOnly(true);
             } 
         }
 	       
-        function handleDestuffChange() { const v = document.getElementById('destuffType').value; if(v && v !== 'Both') document.getElementById('tariffMode').value = 'Discounted'; toggleTariffTables(); }
+        function handleDestuffChange() { 
+            const v = document.getElementById('destuffType').value; 
+            const curMode = document.getElementById('tariffMode').value;
+            if(v && v !== 'Both' && curMode !== 'Mass Discount' && curMode !== 'MassDiscount') {
+                document.getElementById('tariffMode').value = 'Discounted'; 
+            }
+            toggleTariffTables(); 
+        }
         function toggleTariffTables() { const m = document.getElementById('tariffMode').value, t = document.getElementById('destuffType').value, fs = document.getElementById('factorySection'), is = document.getElementById('icdSection'), pb = document.getElementById('prominentFreeDays'); fs.style.display = 'none'; is.style.display = 'none'; pb.style.display = 'none'; document.getElementById('destuffType').disabled = false; if(m === 'FreeDays') { pb.style.display = 'block'; document.getElementById('destuffType').value = ""; document.getElementById('destuffType').disabled = true; } else { if(t === 'Factory' || t === 'Both') fs.style.display = 'block'; if(t === 'ICD' || t === 'Both') is.style.display = 'block'; } }
         function filterDropdown(v) { const o = document.getElementById('cloudHistory').options; v = v.toLowerCase(); for(let i=1; i<o.length; i++) o[i].style.display = o[i].text.toLowerCase().includes(v) ? 'block' : 'none'; }
         
+        function preparePdfPageBreaks() {
+            // 1. Clean any existing page break markers or duplicate headers
+            cleanupPdfPageBreaks();
+
+            // 2. Identify all visible day-wise / date-wise tariff tables in DOM order
+            const visibleTariffTables = [];
+
+            // Dynamic tables (each has start/end date and represents a day-wise period)
+            const dynTables = document.querySelectorAll('#dynamicTablesArea .dynamic-table-wrapper');
+            dynTables.forEach(dt => {
+                if (dt.offsetWidth > 0 || dt.offsetHeight > 0 || window.getComputedStyle(dt).display !== 'none') {
+                    visibleTariffTables.push(dt);
+                }
+            });
+
+            // Factory section (has Start & End date)
+            const fs = document.getElementById('factorySection');
+            if (fs && (fs.offsetWidth > 0 || fs.offsetHeight > 0 || window.getComputedStyle(fs).display !== 'none')) {
+                visibleTariffTables.push(fs);
+            }
+
+            // ICD section (has Start & End date)
+            const isect = document.getElementById('icdSection');
+            if (isect && (isect.offsetWidth > 0 || isect.offsetHeight > 0 || window.getComputedStyle(isect).display !== 'none')) {
+                visibleTariffTables.push(isect);
+            }
+
+            const custName = (document.getElementById('customerName')?.value || 'TARIFF').toUpperCase();
+            const rawFrom = document.getElementById('dateFrom')?.value;
+            const rawTo = document.getElementById('dateTo')?.value;
+            const verVal = document.getElementById('version')?.value || '1';
+
+            const fmtDate = (raw) => {
+                if (!raw) return 'N/A';
+                try {
+                    const d = new Date(raw);
+                    return `${String(d.getDate()).padStart(2,'0')}-${String(d.getMonth()+1).padStart(2,'0')}-${d.getFullYear()}`;
+                } catch(e) { return raw; }
+            };
+            const dateStr = `${fmtDate(rawFrom)} TO ${fmtDate(rawTo)}`;
+
+            // For each day-wise table starting from index 1 (the 2nd table onwards),
+            // force it onto its own separate page with a clean compact enterprise header
+            visibleTariffTables.forEach((tbl, idx) => {
+                if (idx > 0) {
+                    tbl.classList.add('pdf-page-break-before');
+                    tbl.setAttribute('data-pdf-page', idx + 1);
+
+                    // Insert page break helper for html2pdf
+                    const pbDiv = document.createElement('div');
+                    pbDiv.className = 'html2pdf__page-break pdf-page-break-marker';
+                    pbDiv.style.cssText = 'page-break-before: always !important; break-before: page !important; height: 1px; margin: 0; padding: 0;';
+                    tbl.parentNode.insertBefore(pbDiv, tbl);
+
+                    // Insert subsequent page mini-header
+                    const miniHeader = document.createElement('div');
+                    miniHeader.className = 'pdf-subsequent-header';
+                    miniHeader.innerHTML = `
+                        <div style="border-bottom: 2px solid #0b3866; padding-bottom: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <span style="font-size: 11px; font-weight: 800; color: #0b3866; letter-spacing: 0.5px;">HIND TERMINALS PVT. LTD.</span>
+                                <span style="font-size: 9px; font-weight: 700; color: #4b5563; border-left: 1px solid #94a3b8; padding-left: 8px;">IMPORT TARIFF SHEET</span>
+                            </div>
+                            <div style="font-size: 9px; font-weight: 700; color: #1e293b;">
+                                <span>CUSTOMER: <strong style="color: #0b3866;">${custName}</strong></span>
+                                <span style="margin-left: 12px; color: #4b5563;">VALIDITY: <strong style="color: #1e293b;">${dateStr}</strong></span>
+                                <span style="margin-left: 12px; color: #4b5563;">VER: <strong style="color: #1e293b;">${verVal}</strong></span>
+                            </div>
+                        </div>
+                    `;
+                    tbl.insertBefore(miniHeader, tbl.firstChild);
+                }
+            });
+        }
+
+        function cleanupPdfPageBreaks() {
+            document.querySelectorAll('.pdf-page-break-marker').forEach(el => el.remove());
+            document.querySelectorAll('.pdf-subsequent-header').forEach(el => el.remove());
+            document.querySelectorAll('.pdf-page-break-before').forEach(el => {
+                el.classList.remove('pdf-page-break-before');
+                el.removeAttribute('data-pdf-page');
+            });
+        }
+
+        // Hook up beforeprint & afterprint for physical Print / Ctrl+P
+        window.addEventListener('beforeprint', preparePdfPageBreaks);
+        window.addEventListener('afterprint', cleanupPdfPageBreaks);
+
         function downloadPDF() {
             // Populate PDF Customer List
             const listArea = document.getElementById('customerListBox');
@@ -1635,6 +2718,9 @@ toggleReadOnly(true);
                 }
             }
 
+            // Prepare day-wise page breaks for PDF
+            preparePdfPageBreaks();
+
             document.getElementById('printArea').classList.add('pdf-mode');
             const oz = document.body.style.zoom;
             document.body.style.zoom = "100%";
@@ -1643,16 +2729,22 @@ toggleReadOnly(true);
             setTimeout(() => {
                 html2pdf().set({
                     margin: [8, 8, 8, 8],
-                    filename: `${document.getElementById('customerName').value}_Tariff.pdf`,
+                    filename: `${document.getElementById('customerName').value || 'Tariff'}_Tariff.pdf`,
                     image: { type: 'jpeg', quality: 0.95 },
                     html2canvas: { scale: 1.5, useCORS: true, logging: false },
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape', compress: true },
-                    pagebreak: { mode: ['css', 'legacy'] }
+                    pagebreak: { mode: ['css', 'legacy'], before: ['.pdf-page-break-before', '.pdf-page-break-marker', '#pdfCustomerListSection'] }
                 }).from(document.getElementById('printArea')).save().then(() => {
                     document.body.style.zoom = oz;
                     document.getElementById('printArea').classList.remove('pdf-mode');
+                    cleanupPdfPageBreaks();
+                }).catch(err => {
+                    console.error("PDF export error:", err);
+                    document.body.style.zoom = oz;
+                    document.getElementById('printArea').classList.remove('pdf-mode');
+                    cleanupPdfPageBreaks();
                 });
-            }, 150);
+            }, 200);
         }
 
         function downloadExcel() {
@@ -2343,6 +3435,7 @@ toggleReadOnly(true);
             
             if(type === 'Discounted') document.getElementById('btnRepDisc').classList.add('bg-indigo-600');
             if(type === 'FreeDays') document.getElementById('btnRepFree').classList.add('bg-indigo-600');
+            if(type === 'Mass Discount' || type === 'MassDiscount') document.getElementById('btnRepMass')?.classList.add('bg-indigo-600');
             if(type === 'Expired') document.getElementById('btnRepExp').classList.add('bg-indigo-600');
             
             area.innerHTML = '';
@@ -2372,7 +3465,11 @@ toggleReadOnly(true);
                 });
             } else {
                 filtered = globalRecords.filter(r => {
-                    if (r.mode !== type) return false;
+                    if (type === 'Mass Discount' || type === 'MassDiscount') {
+                        if (r.mode !== 'Mass Discount' && r.mode !== 'MassDiscount') return false;
+                    } else {
+                        if (r.mode !== type) return false;
+                    }
                     const vNum = parseInt((r.ver || "Version 1").replace(/\D/g, '')) || 1;
                     const isOldVer = vNum < latestVersions[r.name];
                     return !isOldVer;
@@ -2664,13 +3761,18 @@ toggleReadOnly(true);
             document.getElementById('customerListModal').style.display = 'none';
         }
 
-        function renderCustomerListModal() {
+        function renderCustomerListModal(customText) {
             const listArea = document.getElementById('customerListBox');
             const tableArea = document.getElementById('customerListModalTableArea');
             const countLabel = document.getElementById('customerListModalCount');
-            if (!listArea || !tableArea) return;
+            if (!tableArea) return;
 
-            const rawVal = listArea.value.trim();
+            let rawVal = "";
+            if (typeof customText === 'string') {
+                rawVal = customText.trim();
+            } else if (listArea) {
+                rawVal = listArea.value.trim();
+            }
             const customers = rawVal ? rawVal.split(',').map(s => s.trim()).filter(Boolean) : [];
 
             if (countLabel) countLabel.innerText = `Total: ${customers.length} customer(s)`;
@@ -2768,6 +3870,18 @@ toggleReadOnly(true);
             input.value = name;
             document.getElementById('filterSuggestionBox').classList.add('hidden');
             filterDropdown(name);
+            const dd = document.getElementById('cloudHistory');
+            if (dd) {
+                for (let i = 1; i < dd.options.length; i++) {
+                    if (dd.options[i].text.toLowerCase().startsWith(name.toLowerCase())) {
+                        dd.selectedIndex = i;
+                        if (currentUserRole === 'viewer') {
+                            loadFromDropdown(dd.value);
+                        }
+                        break;
+                    }
+                }
+            }
         }
 
         // GLOBAL CLICK LISTENER
@@ -2814,40 +3928,47 @@ toggleReadOnly(true);
             const valStatus = savedData ? (savedData.status || 'Active') : 'Active';
 
             let html = `
-                <div id="dynHeader_${uniqueID}" class="bg-gray-200 p-2 rounded-t flex justify-between items-center border border-gray-400 border-b-0 transition-colors">
-                    <div class="flex gap-4 items-center">
-                        <span class="text-${colorClass}-900 font-extrabold text-sm uppercase"><i class="fas ${icon} mr-2"></i>${title}</span>
-                        <select id="dynStatus_${uniqueID}" onchange="updateDynamicTableStatus('${uniqueID}')" class="dyn-status-select ml-3 text-[9px] font-extrabold uppercase rounded border px-1 h-5 outline-none cursor-pointer transition-colors bg-green-200 text-green-900 border-green-600">
+                <div id="dynHeader_${uniqueID}" class="${isFactory ? 'bg-gradient-factory' : 'bg-gradient-icd'} text-white p-2.5 rounded-t flex justify-between items-center shadow transition-all">
+                    <div class="flex gap-3 items-center">
+                        <span class="text-white font-black text-xs uppercase tracking-wide"><i class="fas ${icon} mr-1.5 text-blue-200"></i>${title}</span>
+                        <select id="dynStatus_${uniqueID}" onchange="updateDynamicTableStatus('${uniqueID}')" class="dyn-status-select ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-sm">
                             <option value="Active" ${valStatus === 'Active' ? 'selected' : ''}>Active</option>
                             <option value="Expired" ${valStatus === 'Expired' ? 'selected' : ''}>Expired</option>
                         </select>
                     </div>
-                    <div class="flex gap-2 items-center">
-                        <div class="flex items-center bg-white px-2 py-0.5 rounded border border-gray-300">
-                            <span class="text-[10px] font-bold text-gray-500 mr-2 uppercase">Start:</span>
-                            <input type="date" value="${valStart}" id="dynStart_${uniqueID}" class="dyn-start-date text-xs font-bold text-blue-900 border-none outline-none bg-transparent h-6">
+
+                    <div class="flex items-center gap-2.5">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <span class="text-[9px] font-bold text-blue-200 mr-1.5 uppercase">Start:</span>
+                            <input type="date" value="${valStart}" id="dynStart_${uniqueID}" class="dyn-start-date text-[10px] font-bold text-white border-none outline-none bg-transparent h-5 cursor-pointer">
                         </div>
-                        <div class="flex items-center bg-white px-2 py-0.5 rounded border border-gray-300">
-                            <span class="text-[10px] font-bold text-gray-500 mr-2 uppercase">End:</span>
-                            <input type="date" value="${valEnd}" id="dynEnd_${uniqueID}" onchange="updateDynamicTableStatus('${uniqueID}')" class="dyn-end-date text-xs font-bold text-blue-900 border-none outline-none bg-transparent h-6">
+                        <div class="flex items-center bg-white/10 backdrop-blur px-2.5 py-0.5 rounded border border-white/25 shadow-inner">
+                            <span class="text-[9px] font-bold text-blue-200 mr-1.5 uppercase">End:</span>
+                            <input type="date" value="${valEnd}" id="dynEnd_${uniqueID}" onchange="updateDynamicTableStatus('${uniqueID}')" class="dyn-end-date text-[10px] font-bold text-white border-none outline-none bg-transparent h-5 cursor-pointer">
                         </div>
-                        <button onclick="document.getElementById('wrapper_${uniqueID}').remove()" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-[10px] font-bold uppercase shadow ml-2">
+                        <button onclick="document.getElementById('wrapper_${uniqueID}').remove()" class="btn-uniform btn-vb-rose text-[10px] ml-2">
                             <i class="fas fa-trash mr-1"></i> Delete
                         </button>
                     </div>
                 </div>
             `;
 
-            html += `<table class="tariff-table border-2 border-${colorClass}-900"><thead><tr>
-                    <th class="bg-gray-700 text-white w-[10%]" rowspan="2">Weight Slab</th>
-                    <th class="bg-header-public" colspan="${isFactory ? 7 : 8}">PUBLIC TARIFF (INR)<br><span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 (Effective 8th June 2026)</span></th>
+            html += `<table class="tariff-table border-2 ${isFactory ? 'border-[#1e3a8a]' : 'border-[#581c87]'}"><thead><tr>
+                    <th class="bg-header-weight text-white w-[10%]" rowspan="2">Weight Slab</th>
+                    <th class="bg-header-public" colspan="${isFactory ? 7 : 8}">
+                        PUBLIC TARIFF (INR)
+                        <span class="public-revision-note">(With Revision of Handling 300/20, 500/40 &amp; Fuel Charges 100/20, 200/40 - Effective 8th June 2026)</span>
+                    </th>
                     <th class="bg-header-discount" colspan="${isFactory ? 7 : 8}">DISCOUNTED TARIFF (INR)</th>
-                    <th class="bg-black text-white w-[8%]" rowspan="2">Total Billing<br><span class="text-[9px] font-normal">(Public - Disc)</span></th>
+                    <th class="bg-header-total text-white w-[8%]" rowspan="2">
+                        Total Billing
+                        <span class="total-billing-note">(Public - Disc)</span>
+                    </th>
                     </tr><tr class="text-[9px]">
                     ${isFactory ? '' : `<th class="bg-${colorClass}-800 text-white">Destuff</th>`}
-                    <th class="bg-${colorClass}-800 text-white">THC</th> <th class="bg-${colorClass}-800 text-white">Infra.</th> <th class="bg-${colorClass}-800 text-white">Weighment</th> <th class="bg-${colorClass}-800 text-white">Energy</th> <th class="bg-${colorClass}-800 text-white">EIC/Cong</th> <th class="bg-${colorClass}-800 text-white">Port SSR</th> <th class="bg-${colorClass}-900 border-l border-white text-white">Total</th>
-                    ${isFactory ? '' : `<th class="bg-green-700 text-white">Destuff</th>`}
-                    <th class="bg-green-700 text-white">THC</th> <th class="bg-green-700 text-white">Infra.</th> <th class="bg-green-700 text-white">Weighment</th> <th class="bg-green-700 text-white">Energy</th> <th class="bg-green-700 text-white">EIC/Cong</th> <th class="bg-green-700 text-white">Port SSR</th> <th class="bg-green-900 border-l border-white text-white">Total Disc</th>
+                    <th class="bg-${colorClass}-800 text-white">THC</th> <th class="bg-${colorClass}-800 text-white">Infra.</th> <th class="bg-${colorClass}-800 text-white">Weighment</th> <th class="bg-${colorClass}-800 text-white">Energy</th> <th class="bg-${colorClass}-800 text-white">EIC/Cong</th> <th class="bg-${colorClass}-800 text-white">Port SSR</th> <th class="bg-${colorClass}-950 border-l border-white/50 text-white font-bold">Total</th>
+                    ${isFactory ? '' : `<th class="bg-emerald-700 text-white">Destuff</th>`}
+                    <th class="bg-emerald-700 text-white">THC</th> <th class="bg-emerald-700 text-white">Infra.</th> <th class="bg-emerald-700 text-white">Weighment</th> <th class="bg-emerald-700 text-white">Energy</th> <th class="bg-emerald-700 text-white">EIC/Cong</th> <th class="bg-emerald-700 text-white">Port SSR</th> <th class="bg-emerald-950 border-l border-white/50 text-white font-bold">Total Disc</th>
                     </tr></thead><tbody>`;
 
             dataSet.forEach((row, rIdx) => {
@@ -2856,19 +3977,19 @@ toggleReadOnly(true);
                 
                 const savedRowVals = savedData ? savedData.values[rIdx] : null;
 
-                html += `<tr><td class="font-bold text-left px-2 bg-gray-50">${row.slab}</td>`;
+                html += `<tr><td class="font-semibold text-left px-2 weight-slab-cell">${row.slab}</td>`;
                 row.p.forEach((val, cIdx) => {
                     pTotal += val;
-                    html += `<td><input type="number" id="${uid}_p${cIdx}" value="${val}" readonly tabindex="-1" class="text-blue-900 font-bold bg-gray-100 pointer-events-none"></td>`;
+                    html += `<td><input type="number" id="${uid}_p${cIdx}" value="${val}" readonly tabindex="-1" class="text-blue-900 font-semibold pointer-events-none"></td>`;
                 });
-                html += `<td class="bg-blue-100 font-extrabold text-blue-900" id="${uid}_ptotal">${pTotal}</td>`;
+                html += `<td class="tariff-cell-ptotal font-bold text-blue-900" id="${uid}_ptotal">${pTotal}</td>`;
 
                 for(let i=0; i<colCount; i++) {
                     const v = savedRowVals ? savedRowVals[i] : '';
-                    html += `<td><input type="number" id="${uid}_d${i}" value="${v}" oninput="calcRow('${uid}', ${colCount})" onkeydown="handleDiscountEnter(event)" class="dyn-input text-green-700 font-bold border-b border-green-100"></td>`;
+                    html += `<td><input type="number" id="${uid}_d${i}" value="${v}" oninput="calcRow('${uid}', ${colCount})" onkeydown="handleDiscountEnter(event)" class="dyn-input text-emerald-700 font-semibold"></td>`;
                 }
 
-                html += `<td class="bg-green-100 text-red-600 font-extrabold" id="${uid}_dtotal">0</td><td class="bg-black text-white font-bold" id="${uid}_final">${pTotal}</td></tr>`;
+                html += `<td class="tariff-cell-dtotal text-red-600 font-bold" id="${uid}_dtotal">0</td><td class="tariff-cell-final text-white font-bold" id="${uid}_final">${pTotal}</td></tr>`;
             });
 
             html += `</tbody></table>`;
@@ -2877,6 +3998,28 @@ toggleReadOnly(true);
 
             dataSet.forEach((_, rIdx) => calcRow(`dyn_${uniqueID}_${rIdx}`, colCount));
             updateDynamicTableStatus(uniqueID);
+        }
+
+        function updateDynamicTableStatus(uid) {
+            const statusSelect = document.getElementById(`dynStatus_${uid}`);
+            const header = document.getElementById(`dynHeader_${uid}`);
+            if(!statusSelect || !header) return;
+
+            const val = statusSelect.value;
+            let isExpired = (val === 'Expired');
+
+            if (isExpired) {
+                statusSelect.className = "dyn-status-select ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-red-100 text-red-900 border border-red-400 shadow-sm";
+                header.classList.remove('bg-gradient-factory', 'bg-gradient-icd');
+                header.classList.add('bg-gradient-expired');
+            } else {
+                statusSelect.className = "dyn-status-select ml-2 text-[10px] font-black uppercase rounded-full px-2.5 py-0.5 outline-none cursor-pointer transition-all bg-emerald-100 text-emerald-900 border border-emerald-400 shadow-sm";
+                header.classList.remove('bg-gradient-expired');
+                const wrapper = document.getElementById(`wrapper_${uid}`);
+                const isFactory = wrapper && wrapper.dataset.type === 'Factory';
+                if (isFactory) header.classList.add('bg-gradient-factory');
+                else header.classList.add('bg-gradient-icd');
+            }
         }
 function getCurrentFreeDays() {
     const textarea = document.getElementById('freeDays');
@@ -3051,4 +4194,3 @@ function updateProminentFreeDaysDisplay() {
     </script>
 </body>
 </html>
-
