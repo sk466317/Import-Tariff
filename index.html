@@ -508,11 +508,53 @@
             cursor: not-allowed !important;
         }
         
+        .view-mode button[onclick*="openCustomerListModal"],
+        .view-mode button#btnToggleFormat,
+        .view-mode .viewer-allow-click {
+            pointer-events: auto !important;
+            opacity: 1 !important;
+            cursor: pointer !important;
+        }
+
         /* विशेष रूप से Add Free Days बटन के लिए (अगर जरूरी हो) */
         .view-mode .btn-add-free-days {
             pointer-events: none !important;
             opacity: 0.5 !important;
             cursor: not-allowed !important;
+        }
+
+        /* Viewer Role Specific Styles */
+        body.role-viewer #adminActionRow {
+            display: none !important;
+        }
+        body.role-viewer button[onclick*="askAddTable"],
+        body.role-viewer button[onclick*="addTransportRow"],
+        body.role-viewer button[onclick*="addIncentiveRow"],
+        body.role-viewer .btn-add-free-days,
+        body.role-viewer button[onclick*="openBulkApprovalModal"],
+        body.role-viewer button[onclick*="deleteTableRow"],
+        body.role-viewer button[onclick*="deleteDynamicTable"],
+        body.role-viewer button[onclick*="clearCustomerList"],
+        body.role-viewer button[onclick*="addCustomerToList"],
+        body.role-viewer button[onclick*="deleteCurrentRecord"],
+        body.role-viewer #approvalUpload,
+        body.role-viewer #approvalUpload + label,
+        body.role-viewer .no-viewer {
+            display: none !important;
+        }
+        body.role-viewer #printArea input,
+        body.role-viewer #printArea select,
+        body.role-viewer #printArea textarea {
+            pointer-events: none !important;
+            user-select: text !important;
+        }
+        body.role-viewer #btnViewApproval,
+        body.role-viewer button[onclick*="openCustomerListModal"],
+        body.role-viewer .view-approval-link,
+        body.role-viewer .viewer-clickable {
+            pointer-events: auto !important;
+            opacity: 1 !important;
+            cursor: pointer !important;
         }
     </style>
 </head>
@@ -703,7 +745,7 @@
                     </div>
 
                     <!-- Dropdown -->
-                    <select id="cloudHistory" onchange="if(currentUserRole==='viewer') loadFromDropdown(this.value)" class="border border-gray-400 rounded px-2 py-1 text-xs flex-1 w-0 min-w-0 max-w-full text-blue-900 font-bold bg-blue-50 h-8">
+                    <select id="cloudHistory" onchange="loadFromDropdown(this.value)" class="border border-gray-400 rounded px-2 py-1 text-xs flex-1 w-0 min-w-0 max-w-full text-blue-900 font-bold bg-blue-50 h-8">
                         <option value="">-- Select Customer (A-Z) --</option>
                     </select>
 
@@ -712,6 +754,11 @@
 
                     <!-- Sync Button -->
                     <button onclick="startSync()" class="btn-uniform btn-vb-sky w-20 !px-0"><i class="fas fa-sync-alt mr-1"></i> Refresh</button>
+
+                    <!-- Viewer Action Controls (Visible only for 16111980 login) -->
+                    <div id="viewerActionControls" class="hidden flex items-center gap-1.5 ml-1">
+                        <button type="button" onclick="window.print()" class="btn-uniform btn-vb-slate text-xs whitespace-nowrap" title="Print Tariff Sheet"><i class="fas fa-print mr-1"></i> Print / PDF</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1039,32 +1086,57 @@
             const pass = (document.getElementById('accessPass').value || '').trim();
             if (pass === "4209211") {
                 currentUserRole = 'admin';
+                document.body.classList.remove('role-viewer');
+                document.body.classList.add('role-admin');
                 document.getElementById('accessOverlay').style.display = "none";
                 document.getElementById('mainBody').classList.remove('overflow-hidden');
+                
+                // Show Admin Action Row
                 const adminRow = document.getElementById('adminActionRow');
                 if (adminRow) adminRow.style.display = "flex";
+                
+                // 4209211: Display working tables form (Factory Table, ICD Table, Dynamic Tables, etc.)
                 const printArea = document.getElementById('printArea');
                 if (printArea) {
                     printArea.style.display = "block";
                     printArea.classList.remove('opacity-0');
                 }
+                
+                // 4209211: Hide Print Area
                 const viewerArea = document.getElementById('viewerReportArea');
                 if (viewerArea) viewerArea.style.display = "none";
+                
+                const vControls = document.getElementById('viewerActionControls');
+                if (vControls) vControls.classList.add('hidden');
+                
                 document.getElementById('topControls').classList.remove('opacity-0');
                 initApp();
+                toggleReadOnly(false);
             } else if (pass === "16111980") {
                 currentUserRole = 'viewer';
+                document.body.classList.add('role-viewer');
+                document.body.classList.remove('role-admin');
                 document.getElementById('accessOverlay').style.display = "none";
                 document.getElementById('mainBody').classList.remove('overflow-hidden');
+                
+                // 16111980: Hide Admin Action Row
                 const adminRow = document.getElementById('adminActionRow');
                 if (adminRow) adminRow.style.display = "none";
+                
+                // 16111980: Hide working tables form
                 const printArea = document.getElementById('printArea');
                 if (printArea) {
                     printArea.style.display = "none";
                     printArea.classList.add('opacity-0');
                 }
+                
+                // 16111980: Display ONLY Print Area
                 const viewerArea = document.getElementById('viewerReportArea');
                 if (viewerArea) viewerArea.style.display = "block";
+                
+                const vControls = document.getElementById('viewerActionControls');
+                if (vControls) vControls.classList.remove('hidden');
+                
                 document.getElementById('topControls').classList.remove('opacity-0');
                 initApp();
             } else { 
@@ -1072,8 +1144,6 @@
             }
         }
 
-        
-        // ==================== RESTORED CORE FUNCTIONS ====================
         function sendEmail() {
             const cust = document.getElementById('customerName').value;
             const mode = document.getElementById('tariffMode').value;
@@ -1624,6 +1694,15 @@
             });
             globalRecords = Array.from(recordMap.values());
             updateDropdown();
+            
+            // Auto-load first record for viewer so print area immediately shows full sheet
+            if (currentUserRole === 'viewer' && globalRecords.length > 0) {
+                const dd = document.getElementById('cloudHistory');
+                if (dd && dd.options.length > 1) {
+                    if (!dd.value) dd.selectedIndex = 1;
+                    loadFromDropdown(dd.value);
+                }
+            }
             const bulkModal = document.getElementById('bulkApprovalModal');
             if (bulkModal && bulkModal.style.display === 'flex') {
                 renderBulkApprovalList();
@@ -1668,20 +1747,6 @@
                 opt.style.fontWeight = "bold";
                 dd.appendChild(opt);
             });
-
-            const clb = document.getElementById('customerListBox');
-            if (clb) {
-                const currentVal = clb.value;
-                clb.innerHTML = '<option value="">-- Select Customer --</option>';
-                const uniqueNames = [...new Set(globalRecords.map(r => r.name).filter(Boolean))].sort((a,b) => a.localeCompare(b));
-                uniqueNames.forEach(name => {
-                    const opt = document.createElement('option');
-                    opt.value = name;
-                    opt.text = name;
-                    clb.appendChild(opt);
-                });
-                if (currentVal) clb.value = currentVal;
-            }
         }
 
         function val(arr, key) { const f = arr.find(s => s.includes(key)); return f ? f.split(key)[1].trim() : ""; }
@@ -1710,10 +1775,24 @@
             }
             const r = globalRecords.find(x => x.id == id); 
             if(!r) return;
+
             if (currentUserRole === 'viewer') {
+                // 16111980: Only Print Area with 100% details loaded
+                const printArea = document.getElementById('printArea');
+                if (printArea) printArea.style.display = "none";
+                const viewerArea = document.getElementById('viewerReportArea');
+                if (viewerArea) viewerArea.style.display = "block";
                 renderViewerReport(r);
             } else {
-                loadRecord(r); 
+                // 4209211: Form with Factory Table, ICD Table, Dynamic Tables, Transport, Incentive, Remarks, Dates, Customer List
+                const printArea = document.getElementById('printArea');
+                if (printArea) {
+                    printArea.style.display = "block";
+                    printArea.classList.remove('opacity-0');
+                }
+                const viewerArea = document.getElementById('viewerReportArea');
+                if (viewerArea) viewerArea.style.display = "none";
+                loadRecord(r);
             }
         }
 
@@ -1896,6 +1975,117 @@
             let rawT = [];
             try { rawT = JSON.parse(rec.jT || '[]'); } catch(e) { rawT = []; }
             const realT = rawT.filter(x => !x || x._sys_type !== 'DYNAMIC_DATA');
+            let rawDynList = [];
+            rawT.forEach(item => {
+                if (item && item._sys_type === 'DYNAMIC_DATA') {
+                    if (Array.isArray(item.payload)) {
+                        item.payload.forEach(tbl => rawDynList.push(tbl));
+                    }
+                }
+            });
+
+            let dynamicTablesHtml = '';
+            rawDynList.forEach((tbl, dIdx) => {
+                const isFact = (tbl.type === 'Factory');
+                const dTitle = isFact ? 'FACTORY DESTUFFING TARIFF' : 'ICD DESTUFFING WEIGHT SLAB';
+                const dStat = (tbl.status || 'ACTIVE').toUpperCase();
+                const dStart = tbl.start ? formatViewerDate(tbl.start) : effFrom;
+                const dEnd = tbl.end ? formatViewerDate(tbl.end) : endDate;
+                const baseData = isFact ? factoryData : icdData;
+                const colCount = isFact ? 7 : 8;
+
+                let dRows = '';
+                baseData.forEach((row, rIdx) => {
+                    let pCells = '';
+                    let pTotal = 0;
+                    row.p.forEach(val => {
+                        pTotal += val;
+                        pCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${val}</td>`;
+                    });
+
+                    const dRow = normalizeDiscountRow(tbl.rows ? tbl.rows[rIdx] : [], colCount);
+                    let dCells = '';
+                    let dTotal = 0;
+                    for (let c = 0; c < colCount; c++) {
+                        const num = Number(dRow[c]) || 0;
+                        dTotal += num;
+                        dCells += `<td style="border: 1px solid #000; padding: 4px 2px; text-align: center;">${num}</td>`;
+                    }
+                    const finalBilling = pTotal - dTotal;
+                    const rBg = (rIdx % 2 === 0) ? '#ffffff' : '#eef2f6';
+                    dRows += `
+                    <tr style="background-color: ${rBg};">
+                        <td style="border: 1px solid #000; padding: 4px 4px; text-align: left; font-weight: bold;">${row.slab}</td>
+                        ${pCells}
+                        <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${pTotal}</td>
+                        ${dCells}
+                        <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${dTotal}</td>
+                        <td style="border: 1px solid #000; padding: 4px 2px; text-align: center; font-weight: 900;">${finalBilling}</td>
+                    </tr>`;
+                });
+
+                const tableHeader = isFact ? `
+                        <tr style="border-bottom: 1px solid #000; font-weight: 800; background-color: #e2e8f0;">
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 11%; text-align: center;">Weight Slab</th>
+                            <th colspan="8" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">PUBLIC TARIFF (INR)</th>
+                            <th colspan="8" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">DISCOUNTED TARIFF (INR)</th>
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 8.5%; text-align: center;">Total Billing<br><span style="font-size: 8px; font-weight: normal;">(Public - Disc.)</span></th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #000; font-size: 8.5px; font-weight: 800; background-color: #e2e8f0; text-align: center;">
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Terminal Handling</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weighment</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC and Congestion</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Terminal Handling</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weighment</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC and Congestion</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Waiver</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total Disc.</th>
+                        </tr>` : `
+                        <tr style="border-bottom: 1px solid #000; font-weight: 800; background-color: #e2e8f0;">
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 11%; text-align: center;">Weight Slab</th>
+                            <th colspan="9" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">PUBLIC TARIFF (INR)</th>
+                            <th colspan="9" style="border: 1px solid #000; padding: 3px 2px; text-align: center;">DISCOUNTED TARIFF (INR)</th>
+                            <th rowspan="2" style="border: 1px solid #000; padding: 4px 2px; width: 8.5%; text-align: center;">Total Billing<br><span style="font-size: 8px; font-weight: normal;">(Public - Disc.)</span></th>
+                        </tr>
+                        <tr style="border-bottom: 1px solid #000; font-size: 8.5px; font-weight: 800; background-color: #e2e8f0; text-align: center;">
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Destuff</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">THC</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weight</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC/Cong</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Surcharge</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Destuff</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">THC</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Infra.</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Weight</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Energy</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">EIC/Cong</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Port SSR</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px;">Mass Waiver</th>
+                            <th style="border: 1px solid #000; padding: 3px 1px; font-weight: 900;">Total Disc.</th>
+                        </tr>`;
+
+                dynamicTablesHtml += `
+                <div style="border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding: 3px 6px; margin: 12px 0 4px 0; display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 900;">
+                    <div>${dIdx + 3}. ${dTitle} &nbsp;&nbsp;&nbsp;&nbsp; (Status : ${dStat})</div>
+                    <div>Period : ${dStart} To ${dEnd}</div>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000; font-size: 9.5px; margin-bottom: 8px;">
+                    <thead>${tableHeader}</thead>
+                    <tbody>${dRows}</tbody>
+                </table>`;
+            });
             const tcName = (rec.tc || rec.name || 'AR SHIPPING').toUpperCase();
 
             let transportRowsHtml = '';
@@ -2139,6 +2329,8 @@
                     </tbody>
                 </table>
 
+                ${dynamicTablesHtml}
+
                 <!-- Note below ICD -->
                 <div style="text-align: center; font-size: 11px; font-weight: 900; margin: 4px 0 10px 0; color: #000;">
                     Note : Discounted : Arrival + ${freeDaysCount} Days Free Time Only
@@ -2169,20 +2361,53 @@
                 <div style="padding: 0 6px 8px 6px; font-size: 11px; font-weight: bold;">
                     ${specialNotes}
                 </div>
+
+                <!-- Prepared By / Approved By -->
+                <div style="margin-top: 24px; border-top: 1.5px solid #000; padding-top: 8px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 900;">
+                    <div>PREPARED BY : ${salesPerson}</div>
+                    <div>APPROVED BY : MANAGEMENT</div>
+                </div>
             </div>`;
 
             contentDiv.innerHTML = html;
             window.scrollTo({ top: container.offsetTop - 70, behavior: 'smooth' });
         }
 
+        function setSelectValue(id, val) {
+            const el = document.getElementById(id);
+            if (!el || val === undefined || val === null) return;
+            val = val.toString().trim();
+            if (!val) {
+                el.value = "";
+                return;
+            }
+            // 1. Direct value match
+            el.value = val;
+            if (el.value === val) return;
+
+            // 2. Case-insensitive or partial match
+            const valLow = val.toLowerCase();
+            for (let i = 0; i < el.options.length; i++) {
+                const optVal = el.options[i].value.toLowerCase();
+                const optTxt = el.options[i].text.toLowerCase();
+                if (optVal === valLow || optTxt === valLow || 
+                    (optVal && valLow.startsWith(optVal)) || 
+                    (optVal && optVal.startsWith(valLow)) ||
+                    (optTxt && valLow.includes(optTxt)) ||
+                    (optTxt && optTxt.includes(valLow))) {
+                    el.selectedIndex = i;
+                    el.value = el.options[i].value;
+                    return;
+                }
+            }
+        }
+
         function loadRecord(rec) {
+            if (!rec) return;
             loadedRecordId = rec.id; 
             document.getElementById('recordIdStore').value = rec.id;
-            document.getElementById('customerName').value = rec.name;
-            document.getElementById('tariffNo').value = rec.ref;
-            updateProminentFreeDaysDisplay();
-            toggleTariffTables();
-            toggleReadOnly(true);
+            document.getElementById('customerName').value = rec.name || "";
+            document.getElementById('tariffNo').value = rec.ref || "";
 
             const parsedDate = parseDateToISO(rec.date);
             if (parsedDate) {
@@ -2191,91 +2416,127 @@
 
             if(rec.dates && rec.dates.includes('to')) { 
                 const p = rec.dates.split('to'); 
-                document.getElementById('dateFrom').value = p[0].trim(); 
-                document.getElementById('dateTo').value = p[1].trim(); 
+                document.getElementById('dateFrom').value = parseDateToISO(p[0].trim()) || p[0].trim(); 
+                document.getElementById('dateTo').value = parseDateToISO(p[1].trim()) || p[1].trim(); 
+            } else if (rec.dates) {
+                document.getElementById('dateFrom').value = parseDateToISO(rec.dates) || rec.dates;
             }
             
-            const map = {'tariffMode':'mode','destuffType':'type','customerType':'cType','volMonth':'vol','chaName':'cha','salesPerson':'sales','freeDays':'free','validity':'valid','version':'ver','remarks':'rem','customerListBox':'custList'};
+            // Set select fields robustly
+            setSelectValue('tariffMode', rec.mode);
+            setSelectValue('destuffType', rec.type);
+            setSelectValue('customerType', rec.cType);
+            setSelectValue('salesPerson', rec.sales);
+
+            // Set text / textarea inputs
+            if (document.getElementById('volMonth')) document.getElementById('volMonth').value = rec.vol || "";
+            if (document.getElementById('chaName')) document.getElementById('chaName').value = rec.cha || "";
+            if (document.getElementById('version')) document.getElementById('version').value = rec.ver || "Version 1";
+            if (document.getElementById('validity')) document.getElementById('validity').value = rec.valid || "";
+            if (document.getElementById('freeDays')) document.getElementById('freeDays').value = rec.free || "";
+            if (document.getElementById('remarks')) document.getElementById('remarks').value = rec.rem || "";
+
+            // Set Customer List textarea
             const clb = document.getElementById('customerListBox');
-            if (clb && rec.custList && !Array.from(clb.options).some(o => o.value === rec.custList)) {
-                const opt = document.createElement('option');
-                opt.value = rec.custList;
-                opt.text = rec.custList;
-                clb.appendChild(opt);
+            if (clb) clb.value = rec.custList || "";
+
+            if (document.getElementById('transportClaimedBy')) {
+                document.getElementById('transportClaimedBy').value = rec.tc || rec.name || "";
             }
-            for(let k in map) {
-                const el = document.getElementById(k);
-                if (el) el.value = rec[map[k]] || "";
+            if (document.getElementById('incentiveClaimedBy')) {
+                document.getElementById('incentiveClaimedBy').value = rec.ic || rec.name || "";
             }
-            document.getElementById('transportClaimedBy').value = rec.tc || rec.name;
-            document.getElementById('incentiveClaimedBy').value = rec.ic || rec.name;
+
+            // Reveal tables and update status NOW that tariffMode & destuffType are set!
+            updateProminentFreeDaysDisplay();
+            toggleTariffTables();
+            toggleReadOnly(true);
 
             // Load Factory Data with Dates Metadata & Status Override
-            let fData = JSON.parse(rec.jF || '[]');
+            let fData = [];
             let fMeta = null;
-            if (fData.length > 0 && fData[fData.length - 1].meta === 'DATES') {
-                fMeta = fData.pop(); 
-            }
+            try {
+                fData = JSON.parse(rec.jF || '[]');
+                if (fData.length > 0 && fData[fData.length - 1] && fData[fData.length - 1].meta === 'DATES') {
+                    fMeta = fData.pop(); 
+                }
+            } catch(e) { fData = []; }
 
             if (fMeta) {
-                document.getElementById('factoryStartDate').value = fMeta.s || "";
-                document.getElementById('factoryEndDate').value = fMeta.e || "";
-                document.getElementById('factoryStatusSelect').value = fMeta.status || "Active";
+                if (document.getElementById('factoryStartDate')) document.getElementById('factoryStartDate').value = fMeta.s || "";
+                if (document.getElementById('factoryEndDate')) document.getElementById('factoryEndDate').value = fMeta.e || "";
+                if (document.getElementById('factoryStatusSelect')) document.getElementById('factoryStatusSelect').value = fMeta.status || "Active";
             } else {
-                document.getElementById('factoryStartDate').value = "";
-                document.getElementById('factoryEndDate').value = "";
-                document.getElementById('factoryStatusSelect').value = "Active";
+                if (document.getElementById('factoryStartDate')) document.getElementById('factoryStartDate').value = "";
+                if (document.getElementById('factoryEndDate')) document.getElementById('factoryEndDate').value = "";
+                if (document.getElementById('factoryStatusSelect')) document.getElementById('factoryStatusSelect').value = "Active";
             }
             updateTableStatus('factory');
             fillT('tableFactory', JSON.stringify(fData), 4, FACTORY_DISC_COLS);
 
             // Load ICD Data with Dates Metadata & Status Override
-            let iData = JSON.parse(rec.jI || '[]');
+            let iData = [];
             let iMeta = null;
-            if (iData.length > 0 && iData[iData.length - 1].meta === 'DATES') {
-                iMeta = iData.pop();
-            }
+            try {
+                iData = JSON.parse(rec.jI || '[]');
+                if (iData.length > 0 && iData[iData.length - 1] && iData[iData.length - 1].meta === 'DATES') {
+                    iMeta = iData.pop();
+                }
+            } catch(e) { iData = []; }
 
             if (iMeta) {
-                document.getElementById('icdStartDate').value = iMeta.s || "";
-                document.getElementById('icdEndDate').value = iMeta.e || "";
-                document.getElementById('icdStatusSelect').value = iMeta.status || "Active";
+                if (document.getElementById('icdStartDate')) document.getElementById('icdStartDate').value = iMeta.s || "";
+                if (document.getElementById('icdEndDate')) document.getElementById('icdEndDate').value = iMeta.e || "";
+                if (document.getElementById('icdStatusSelect')) document.getElementById('icdStatusSelect').value = iMeta.status || "Active";
             } else {
-                document.getElementById('icdStartDate').value = "";
-                document.getElementById('icdEndDate').value = "";
-                document.getElementById('icdStatusSelect').value = "Active";
+                if (document.getElementById('icdStartDate')) document.getElementById('icdStartDate').value = "";
+                if (document.getElementById('icdEndDate')) document.getElementById('icdEndDate').value = "";
+                if (document.getElementById('icdStatusSelect')) document.getElementById('icdStatusSelect').value = "Active";
             }
             updateTableStatus('icd');
             fillT('tableICD', JSON.stringify(iData), 4, ICD_DISC_COLS);
             
             // Load Dynamic Tables
-            document.getElementById('dynamicTablesArea').innerHTML = ''; 
-            document.getElementById('tbodyTransport').innerHTML = '';
+            if (document.getElementById('dynamicTablesArea')) document.getElementById('dynamicTablesArea').innerHTML = ''; 
+            if (document.getElementById('tbodyTransport')) document.getElementById('tbodyTransport').innerHTML = '';
             
-            const rawTransportData = JSON.parse(rec.jT||'[]');
+            let rawTransportData = [];
+            try { rawTransportData = JSON.parse(rec.jT || '[]'); } catch(e) { rawTransportData = []; }
             const realTransData = [];
             const dynDataList = [];
 
             rawTransportData.forEach(item => {
                 if (item && item._sys_type === 'DYNAMIC_DATA') {
-                    item.payload.forEach(tbl => dynDataList.push(tbl));
-                } else {
+                    if (Array.isArray(item.payload)) {
+                        item.payload.forEach(tbl => dynDataList.push(tbl));
+                    }
+                } else if (item) {
                     realTransData.push(item);
                 }
             });
 
-            realTransData.forEach(x => addTransportRow({trans:x.t, dest:x.d, base:x.b, disc:x.v}));
+            if (realTransData.length > 0) {
+                realTransData.forEach(x => addTransportRow({trans: x.t, dest: x.d, base: x.b, disc: x.v, ret: x.ret}));
+            } else {
+                addTransportRow();
+            }
             
             dynDataList.forEach(tbl => {
                 createDynamicTable(tbl.type, tbl);
             });
             
-            document.getElementById('tbodyIncentive').innerHTML = '';
-            (JSON.parse(rec.jInc||'[]')).forEach(x => addIncentiveRow({line:x.l, d20:x.d20, d40:x.d40, rem:x.rem}));
+            if (document.getElementById('tbodyIncentive')) document.getElementById('tbodyIncentive').innerHTML = '';
+            let rawIncData = [];
+            try { rawIncData = JSON.parse(rec.jInc || '[]'); } catch(e) { rawIncData = []; }
+            if (rawIncData.length > 0) {
+                rawIncData.forEach(x => addIncentiveRow({line: x.l, d20: x.d20, d40: x.d40, rem: x.rem}));
+            } else {
+                addIncentiveRow();
+            }
 
             // Handle Approval Doc
             const appUrl = rec.appDoc || "";
-            document.getElementById("finalDocLink").value = appUrl;
+            if (document.getElementById("finalDocLink")) document.getElementById("finalDocLink").value = appUrl;
             updateApprovalDocUI(appUrl);
         }
 
@@ -3875,9 +4136,7 @@
                 for (let i = 1; i < dd.options.length; i++) {
                     if (dd.options[i].text.toLowerCase().startsWith(name.toLowerCase())) {
                         dd.selectedIndex = i;
-                        if (currentUserRole === 'viewer') {
-                            loadFromDropdown(dd.value);
-                        }
+                        loadFromDropdown(dd.value);
                         break;
                     }
                 }
