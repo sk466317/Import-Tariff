@@ -733,8 +733,8 @@
                 <div id="syncStatus" class="text-[10px] font-bold text-gray-400 mr-2 whitespace-nowrap"><i class="fas fa-circle-notch fa-spin mr-1"></i> Connecting...</div>
                 
                 <div class="flex gap-2 items-center flex-1 w-full min-w-0">
-                    <!-- Filter Input -->
-                    <div class="relative w-64"> 
+                    <!-- Filter Input (Hidden) -->
+                    <div class="relative w-64 hidden"> 
                         <input type="text" id="filterInput" autocomplete="off" 
                                class="border border-gray-400 rounded px-2 py-1 text-xs w-full text-black font-bold h-8" 
                                placeholder="Type Customer Name..." 
@@ -744,10 +744,30 @@
                         <div id="filterSuggestionBox" class="hidden absolute z-50 w-full bg-white border border-gray-400 shadow-xl max-h-60 overflow-y-auto mt-1 rounded-b text-left"></div>
                     </div>
 
-                    <!-- Dropdown -->
-                    <select id="cloudHistory" onchange="loadFromDropdown(this.value)" class="border border-gray-400 rounded px-2 py-1 text-xs flex-1 w-0 min-w-0 max-w-full text-blue-900 font-bold bg-blue-50 h-8">
-                        <option value="">-- Select Customer (A-Z) --</option>
-                    </select>
+                    <!-- Searchable List Box (preserves #cloudHistory & old logic) -->
+                    <div id="cloudHistoryWrapper" class="relative flex-1 w-0 min-w-0 max-w-full">
+                        <select id="cloudHistory" onchange="syncCloudHistoryDisplay(); loadFromDropdown(this.value)" class="hidden">
+                            <option value="">-- Select Customer (A-Z) --</option>
+                        </select>
+                        <div class="relative flex items-center w-full">
+                            <input type="text" id="cloudHistorySearch" autocomplete="off"
+                                   class="border border-gray-400 rounded px-2 pr-12 py-1 text-xs w-full text-blue-900 font-bold bg-blue-50 h-8 focus:bg-amber-50 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-400 placeholder:text-gray-500"
+                                   placeholder="Type and Search Customer Names...."
+                                   onfocus="handleCloudHistoryFocus()"
+                                   onmouseup="handleCloudHistoryMouseUp(event)"
+                                   oninput="handleCloudHistoryInput(this.value)"
+                                   onkeydown="handleCloudHistoryKeydown(event)">
+                            <button type="button" id="cloudHistoryClearBtn" onclick="clearCloudHistorySearch(event)" title="Clear & Type Customer"
+                                    class="hidden absolute right-7 text-gray-500 hover:text-red-600 text-xs px-1.5 h-6 flex items-center justify-center cursor-pointer">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button type="button" id="cloudHistoryToggleBtn" onclick="toggleCloudHistoryDropdown(event)" title="Open Customer List"
+                                    class="absolute right-0 top-0 bottom-0 w-7 flex items-center justify-center text-blue-900 hover:text-blue-700 cursor-pointer border-l border-gray-300/70">
+                                <i class="fas fa-chevron-down text-[10px]"></i>
+                            </button>
+                        </div>
+                        <div id="cloudHistoryDropdown" class="hidden absolute left-0 right-0 z-50 bg-white border border-gray-500 shadow-2xl max-h-72 overflow-y-auto mt-0.5 rounded text-left"></div>
+                    </div>
 
                     <!-- Show Button -->
                     <button onclick="loadFromDropdown(document.getElementById('cloudHistory').value)" class="btn-uniform btn-vb-gold w-16">SHOW</button>
@@ -1695,14 +1715,6 @@
             globalRecords = Array.from(recordMap.values());
             updateDropdown();
             
-            // Auto-load first record for viewer so print area immediately shows full sheet
-            if (currentUserRole === 'viewer' && globalRecords.length > 0) {
-                const dd = document.getElementById('cloudHistory');
-                if (dd && dd.options.length > 1) {
-                    if (!dd.value) dd.selectedIndex = 1;
-                    loadFromDropdown(dd.value);
-                }
-            }
             const bulkModal = document.getElementById('bulkApprovalModal');
             if (bulkModal && bulkModal.style.display === 'flex') {
                 renderBulkApprovalList();
@@ -1747,6 +1759,7 @@
                 opt.style.fontWeight = "bold";
                 dd.appendChild(opt);
             });
+            syncCloudHistoryDisplay();
         }
 
         function val(arr, key) { const f = arr.find(s => s.includes(key)); return f ? f.split(key)[1].trim() : ""; }
@@ -1769,10 +1782,13 @@
         }
 
         function loadFromDropdown(id) { 
+            const dd = document.getElementById('cloudHistory');
             if (!id) {
-                const dd = document.getElementById('cloudHistory');
                 if (dd && dd.value) id = dd.value;
+            } else if (dd && dd.value != id) {
+                dd.value = id;
             }
+            syncCloudHistoryDisplay();
             const r = globalRecords.find(x => x.id == id); 
             if(!r) return;
 
@@ -2832,7 +2848,15 @@
             toggleTariffTables(); 
         }
         function toggleTariffTables() { const m = document.getElementById('tariffMode').value, t = document.getElementById('destuffType').value, fs = document.getElementById('factorySection'), is = document.getElementById('icdSection'), pb = document.getElementById('prominentFreeDays'); fs.style.display = 'none'; is.style.display = 'none'; pb.style.display = 'none'; document.getElementById('destuffType').disabled = false; if(m === 'FreeDays') { pb.style.display = 'block'; document.getElementById('destuffType').value = ""; document.getElementById('destuffType').disabled = true; } else { if(t === 'Factory' || t === 'Both') fs.style.display = 'block'; if(t === 'ICD' || t === 'Both') is.style.display = 'block'; } }
-        function filterDropdown(v) { const o = document.getElementById('cloudHistory').options; v = v.toLowerCase(); for(let i=1; i<o.length; i++) o[i].style.display = o[i].text.toLowerCase().includes(v) ? 'block' : 'none'; }
+        function filterDropdown(v) { 
+            const o = document.getElementById('cloudHistory').options; 
+            v = v.toLowerCase(); 
+            for(let i=1; i<o.length; i++) o[i].style.display = o[i].text.toLowerCase().includes(v) ? 'block' : 'none'; 
+            const drop = document.getElementById('cloudHistoryDropdown');
+            if (drop && !drop.classList.contains('hidden') && typeof isCloudHistoryFiltering !== 'undefined' && !isCloudHistoryFiltering) {
+                renderCloudHistoryDropdown('');
+            }
+        }
         
         function preparePdfPageBreaks() {
             // 1. Clean any existing page break markers or duplicate headers
@@ -4143,6 +4167,234 @@
             }
         }
 
+        // --- SEARCHABLE LIST BOX LOGIC (#cloudHistory combo) ---
+        let isCloudHistoryFiltering = false;
+        let cloudHistoryHighlightIdx = -1;
+        let cloudHistoryJustFocused = false;
+
+        function escapeCloudHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function syncCloudHistoryDisplay() {
+            const dd = document.getElementById('cloudHistory');
+            const searchEl = document.getElementById('cloudHistorySearch');
+            const clearBtn = document.getElementById('cloudHistoryClearBtn');
+            if (!dd || !searchEl) return;
+
+            if (dd.selectedIndex > 0 && dd.options[dd.selectedIndex]) {
+                searchEl.value = dd.options[dd.selectedIndex].text;
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else {
+                searchEl.value = '';
+                if (clearBtn) clearBtn.classList.add('hidden');
+            }
+        }
+
+        function handleCloudHistoryFocus() {
+            const searchEl = document.getElementById('cloudHistorySearch');
+            isCloudHistoryFiltering = false;
+            cloudHistoryHighlightIdx = -1;
+            cloudHistoryJustFocused = true;
+            if (searchEl) searchEl.select();
+            renderCloudHistoryDropdown('');
+        }
+
+        function handleCloudHistoryMouseUp(e) {
+            if (cloudHistoryJustFocused) {
+                e.preventDefault();
+                cloudHistoryJustFocused = false;
+            }
+        }
+
+        function handleCloudHistoryInput(val) {
+            isCloudHistoryFiltering = true;
+            cloudHistoryJustFocused = false;
+            cloudHistoryHighlightIdx = -1;
+            const clearBtn = document.getElementById('cloudHistoryClearBtn');
+            if (clearBtn) {
+                if (val && val.length > 0) clearBtn.classList.remove('hidden');
+                else clearBtn.classList.add('hidden');
+            }
+            renderCloudHistoryDropdown(val);
+        }
+
+        function renderCloudHistoryDropdown(query) {
+            const dd = document.getElementById('cloudHistory');
+            const drop = document.getElementById('cloudHistoryDropdown');
+            if (!dd || !drop) return;
+
+            const q = (query || '').trim().toLowerCase();
+            const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+            const selectedIdx = dd.selectedIndex;
+
+            let matches = [];
+            for (let i = 1; i < dd.options.length; i++) {
+                const opt = dd.options[i];
+                const txt = opt.text || '';
+                const lowerTxt = txt.toLowerCase();
+                if (tokens.length > 0) {
+                    if (tokens.every(t => lowerTxt.includes(t))) {
+                        matches.push({ idx: i, text: txt });
+                    }
+                } else {
+                    if (opt.style.display !== 'none') {
+                        matches.push({ idx: i, text: txt });
+                    }
+                }
+            }
+
+            if (isCloudHistoryFiltering && tokens.length > 0 && matches.length > 0) {
+                if (cloudHistoryHighlightIdx < 0 || cloudHistoryHighlightIdx >= matches.length) {
+                    cloudHistoryHighlightIdx = 0;
+                }
+            } else if (cloudHistoryHighlightIdx >= matches.length) {
+                cloudHistoryHighlightIdx = matches.length - 1;
+            }
+
+            let html = '';
+            if (tokens.length === 0) {
+                html += `<div data-list-pos="-1" onclick="selectCloudHistoryByOptionIndex(0)" class="px-2.5 py-1.5 text-xs font-bold text-gray-500 border-b border-gray-200 cursor-pointer hover:bg-gray-100 bg-amber-50/70">-- Select Customer (A-Z) --</div>`;
+            }
+
+            if (matches.length === 0) {
+                html += `<div class="px-3 py-3 text-xs font-bold text-red-600 text-center">No matching customer found</div>`;
+            } else {
+                matches.forEach((m, pos) => {
+                    const isHighlighted = (pos === cloudHistoryHighlightIdx);
+                    const isSelected = (m.idx === selectedIdx && cloudHistoryHighlightIdx === -1);
+                    const rowClass = (isHighlighted || isSelected)
+                        ? 'bg-blue-600 text-white'
+                        : 'text-blue-900 hover:bg-blue-100 bg-white';
+                    html += `<div data-list-pos="${pos}" data-opt-idx="${m.idx}" onclick="selectCloudHistoryByOptionIndex(${m.idx})" class="cloud-history-item px-2.5 py-1.5 text-xs font-bold border-b border-gray-100 cursor-pointer transition-colors ${rowClass}">${escapeCloudHtml(m.text)}</div>`;
+                });
+            }
+
+            drop.innerHTML = html;
+            drop.classList.remove('hidden');
+
+            // Scroll active/selected row into view when opened without typing
+            if (!isCloudHistoryFiltering && selectedIdx > 0) {
+                const activeRow = drop.querySelector(`[data-opt-idx="${selectedIdx}"]`);
+                if (activeRow && typeof activeRow.scrollIntoView === 'function') {
+                    activeRow.scrollIntoView({ block: 'nearest' });
+                }
+            }
+        }
+
+        function updateCloudHistoryHighlight() {
+            const drop = document.getElementById('cloudHistoryDropdown');
+            if (!drop) return;
+            const items = drop.querySelectorAll('.cloud-history-item');
+            items.forEach((el, idx) => {
+                if (idx === cloudHistoryHighlightIdx) {
+                    el.classList.remove('text-blue-900', 'hover:bg-blue-100', 'bg-white');
+                    el.classList.add('bg-blue-600', 'text-white');
+                    if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+                } else {
+                    el.classList.remove('bg-blue-600', 'text-white');
+                    el.classList.add('text-blue-900', 'hover:bg-blue-100', 'bg-white');
+                }
+            });
+        }
+
+        function selectCloudHistoryByOptionIndex(optIdx) {
+            const dd = document.getElementById('cloudHistory');
+            const drop = document.getElementById('cloudHistoryDropdown');
+            isCloudHistoryFiltering = false;
+            cloudHistoryHighlightIdx = -1;
+            cloudHistoryJustFocused = false;
+            if (drop) drop.classList.add('hidden');
+            if (!dd) return;
+
+            dd.selectedIndex = optIdx;
+            syncCloudHistoryDisplay();
+            if (optIdx > 0 && dd.value) {
+                loadFromDropdown(dd.value);
+            }
+        }
+
+        function clearCloudHistorySearch(e) {
+            if (e) e.stopPropagation();
+            const searchEl = document.getElementById('cloudHistorySearch');
+            const clearBtn = document.getElementById('cloudHistoryClearBtn');
+            isCloudHistoryFiltering = true;
+            cloudHistoryHighlightIdx = -1;
+            cloudHistoryJustFocused = false;
+            if (searchEl) {
+                searchEl.value = '';
+                searchEl.focus();
+            }
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderCloudHistoryDropdown('');
+        }
+
+        function toggleCloudHistoryDropdown(e) {
+            if (e) e.stopPropagation();
+            const drop = document.getElementById('cloudHistoryDropdown');
+            const searchEl = document.getElementById('cloudHistorySearch');
+            if (!drop) return;
+
+            if (drop.classList.contains('hidden')) {
+                if (searchEl) searchEl.focus();
+                else renderCloudHistoryDropdown('');
+            } else {
+                drop.classList.add('hidden');
+                isCloudHistoryFiltering = false;
+                cloudHistoryHighlightIdx = -1;
+                syncCloudHistoryDisplay();
+            }
+        }
+
+        function handleCloudHistoryKeydown(e) {
+            const drop = document.getElementById('cloudHistoryDropdown');
+            if (!drop) return;
+            const items = drop.querySelectorAll('.cloud-history-item');
+
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (drop.classList.contains('hidden')) {
+                    renderCloudHistoryDropdown(isCloudHistoryFiltering ? e.target.value : '');
+                    return;
+                }
+                if (items.length > 0) {
+                    cloudHistoryHighlightIdx = (cloudHistoryHighlightIdx + 1) % items.length;
+                    updateCloudHistoryHighlight();
+                }
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (drop.classList.contains('hidden')) {
+                    renderCloudHistoryDropdown(isCloudHistoryFiltering ? e.target.value : '');
+                    return;
+                }
+                if (items.length > 0) {
+                    cloudHistoryHighlightIdx = (cloudHistoryHighlightIdx <= 0) ? (items.length - 1) : (cloudHistoryHighlightIdx - 1);
+                    updateCloudHistoryHighlight();
+                }
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!drop.classList.contains('hidden') && items.length > 0) {
+                    const targetIdx = (cloudHistoryHighlightIdx >= 0 && cloudHistoryHighlightIdx < items.length) ? cloudHistoryHighlightIdx : 0;
+                    const optIdx = parseInt(items[targetIdx].getAttribute('data-opt-idx'), 10);
+                    if (!isNaN(optIdx)) {
+                        selectCloudHistoryByOptionIndex(optIdx);
+                        return;
+                    }
+                }
+                const dd = document.getElementById('cloudHistory');
+                if (dd && dd.value) loadFromDropdown(dd.value);
+            } else if (e.key === 'Escape') {
+                drop.classList.add('hidden');
+                isCloudHistoryFiltering = false;
+                cloudHistoryHighlightIdx = -1;
+                syncCloudHistoryDisplay();
+            }
+        }
+
         // GLOBAL CLICK LISTENER
         document.addEventListener('click', function(e) {
             if (e.target.id !== 'customerName') {
@@ -4152,6 +4404,15 @@
             if (e.target.id !== 'filterInput') {
                 const box = document.getElementById('filterSuggestionBox');
                 if(box) box.classList.add('hidden');
+            }
+            if (!e.target || typeof e.target.closest !== 'function' || !e.target.closest('#cloudHistoryWrapper')) {
+                const drop = document.getElementById('cloudHistoryDropdown');
+                if (drop && !drop.classList.contains('hidden')) {
+                    drop.classList.add('hidden');
+                    isCloudHistoryFiltering = false;
+                    cloudHistoryHighlightIdx = -1;
+                    syncCloudHistoryDisplay();
+                }
             }
         });
 
